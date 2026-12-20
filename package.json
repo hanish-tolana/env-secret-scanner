@@ -17,7 +17,8 @@
   },
   "scripts": {
     "test": "node scripts/test.mjs",
-    "site": "node scripts/site.mjs"
+    "site": "node scripts/site.mjs",
+    "qc": "node scripts/qc.mjs"
   },
   "keywords": [
     "dotenv",

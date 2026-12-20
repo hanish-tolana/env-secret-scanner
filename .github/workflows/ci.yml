@@ -1,9 +1,12 @@
 name: CI
 
+# Runs on every change, every Monday morning, and on demand.
 on:
   push:
     branches: [main]
   pull_request:
+  schedule:
+    - cron: '17 3 * * 1'
   workflow_dispatch:
 
 permissions:
@@ -32,3 +35,21 @@ jobs:
 
       - name: Scan this repository with envkeeper
         run: node bin/envkeeper.js scan
+
+      - name: File, link and privacy checks
+        if: matrix.node == 'lts/*'
+        run: npm run site && node scripts/qc.mjs
+
+  live:
+    name: Published site and downloads
+    # Not on pull requests, and not on pushes: the site needs a few minutes to update after a push.
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+      - run: npm run site && node scripts/qc.mjs --live
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
