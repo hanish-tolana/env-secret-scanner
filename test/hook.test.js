@@ -86,7 +86,7 @@ describe('hook install / uninstall (end to end with git commit)', () => {
     const r = runCli(['hook', 'install', '--json'], { cwd: repo });
     assert.equal(r.code, 0, r.stderr);
     const out = JSON.parse(r.stdout);
-    assert.equal(fs.realpathSync(path.dirname(out.path)), fs.realpathSync(path.join(repo, '.githooks')));
+    assert.equal(fs.realpathSync.native(path.dirname(out.path)), fs.realpathSync.native(path.join(repo, '.githooks')));
     assert.ok(fs.readFileSync(path.join(repo, '.githooks', 'pre-commit'), 'utf8').includes(HOOK_MARKER));
   });
 
