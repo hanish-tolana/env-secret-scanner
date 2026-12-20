@@ -590,12 +590,12 @@ code {
 
 .code-gutter .m-err {
   --mark: var(--danger);
-  color: var(--danger);
+  color: var(--danger-text);
 }
 
 .code-gutter .m-warn {
   --mark: var(--warn);
-  color: var(--warn);
+  color: var(--warn-text);
 }
 
 .code-gutter .m-removed {
@@ -859,11 +859,11 @@ code {
 }
 
 .result-title .n-err {
-  color: var(--danger);
+  color: var(--danger-text);
 }
 
 .result-title .n-warn {
-  color: var(--warn);
+  color: var(--warn-text);
 }
 
 .result-cmd {
@@ -880,12 +880,12 @@ code {
 }
 
 .exit-chip.ok {
-  color: var(--ok);
+  color: var(--ok-text);
   background: color-mix(in oklab, var(--ok) 15%, transparent);
 }
 
 .exit-chip.danger {
-  color: var(--danger);
+  color: var(--danger-text);
   background: color-mix(in oklab, var(--danger) 15%, transparent);
 }
 
@@ -1101,12 +1101,12 @@ code {
   height: 22px;
   margin-top: 1px;
   border-radius: 50%;
-  color: var(--danger);
+  color: var(--danger-text);
   background: color-mix(in oklab, var(--danger) 17%, transparent);
 }
 
 .issue.lv-warning .issue-icon {
-  color: var(--warn);
+  color: var(--warn-text);
   background: color-mix(in oklab, var(--warn) 17%, transparent);
 }
 
@@ -1138,7 +1138,7 @@ code {
 .issue-preview {
   padding: 1px 6px;
   border-radius: 6px;
-  color: var(--danger);
+  color: var(--danger-text);
   background: color-mix(in oklab, var(--danger) 12%, transparent);
   font-family: var(--mono);
   font-size: 0.8rem;
@@ -1305,7 +1305,7 @@ code {
 
 .copy-btn.copied .i-done {
   display: block;
-  color: var(--ok);
+  color: var(--ok-text);
   animation: badge-pop 0.5s var(--spring);
 }
 
