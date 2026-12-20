@@ -16,6 +16,22 @@ export function isSafeDefault(key, value) {
 }
 
 /**
+ * The inline comment to copy (" # text"), or '' when there is none or it is not safe to copy:
+ * in `PASSWORD=abc#def` the "comment" is really the end of the password, and an old
+ * key parked in a comment (`API_KEY= # old: sk_live_...`) must not reach the example either.
+ */
+function safeComment(item, e) {
+  if (!e.comment) return '';
+  if (!e.quote) {
+    const rest = item.raw.slice(e.assignPrefix.length);
+    const hash = rest.indexOf('#');
+    if (hash <= 0 || !/\s/.test(rest[hash - 1])) return '';
+  }
+  if (scanText(e.comment, { codeFile: false }).length) return '';
+  return ` # ${e.comment}`;
+}
+
+/**
  * @param {string} text contents of the source .env
  * @param {{keepDefaults?: boolean}} [options]
  * @returns {{text: string, keys: number, kept: string[]}}
@@ -39,17 +55,20 @@ export function makeExample(text, options = {}) {
       continue;
     }
     if (item.type === 'invalid') {
-      // Never copy lines we could not parse: they may hold part of a secret.
+      // Never copy lines we could not parse: they may hold part of a secret. Keep just `KEY=`,
+      // and not even that when the "key" is not a name (e.g. a line of a pasted private key).
+      const badKey = parsed.errors.some((err) => err.line === item.line && err.code === 'invalid-key');
       const m = /^(\s*(?:export\s+)?[^\s=#]+\s*=)/.exec(item.raw);
-      if (m) out.push(m[1]);
+      if (m && !badKey) out.push(m[1]);
       continue;
     }
     const e = item.entry;
     if (seen.has(e.key)) continue; // keep the first definition only
     seen.add(e.key);
     keys++;
-    const comment = e.comment ? ` # ${e.comment}` : '';
-    if (options.keepDefaults && isSafeDefault(e.key, e.value)) {
+    const comment = safeComment(item, e);
+    const unsafeComment = Boolean(e.comment) && !comment;
+    if (options.keepDefaults && !unsafeComment && isSafeDefault(e.key, e.value)) {
       if (e.value !== '') kept.push(e.key);
       out.push(item.raw);
     } else {

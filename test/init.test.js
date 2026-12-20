@@ -72,6 +72,36 @@ test('comments holding secrets and unparseable lines are not copied', () => {
   assert.match(text, /^BROKEN=$/m);
 });
 
+test('inline comments are copied only when they are clearly comments without secrets', () => {
+  const tail = ['3xY', '9pQ'].join('');
+  const src = [
+    `DB_PASSWORD=Tr0ub4dor#${tail}`,
+    `API_KEY=abc # old one: ${fake.stripe()}`,
+    `ADMIN_PASSWORD=#${tail}`,
+    'PORT=3000 # http port',
+    'NAME="x # y" # quoted, so this is a comment',
+    '',
+  ].join('\n');
+  for (const keepDefaults of [false, true]) {
+    const { text } = makeExample(src, { keepDefaults });
+    assert.ok(!text.includes(tail), text);
+    assert.ok(!text.includes(fake.stripe()), text);
+    assert.match(text, /^DB_PASSWORD=$/m);
+    assert.match(text, /^API_KEY=$/m);
+    assert.match(text, /^ADMIN_PASSWORD=$/m);
+    assert.match(text, keepDefaults ? /^PORT=3000 # http port$/m : /^PORT= # http port$/m);
+    assert.match(text, /# quoted, so this is a comment$/m);
+  }
+});
+
+test('a line of a pasted private key is not copied as a key name', () => {
+  // An unquoted multi-line key: its last base64 line ends with "=" padding.
+  const tail = ['Ab+cDe/fGh', 'Ij0123KLmn=='].join('');
+  const { text } = makeExample(`PRIVATE_KEY=${fake.privateKeyHeader('')}\nMIIEvQIBADANBgkq\n${tail}\nPORT=1\n`);
+  assert.ok(!text.includes(tail.slice(0, 10)), text);
+  assert.match(text, /^PORT=$/m);
+});
+
 test('keeps CRLF line endings', () => {
   assert.equal(makeExample('A=1\r\n# c\r\nB=2\r\n').text, 'A=\r\n# c\r\nB=\r\n');
 });

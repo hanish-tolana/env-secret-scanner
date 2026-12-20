@@ -22,6 +22,14 @@ test('unquoted values: inline comments need a space before #', () => {
   assert.equal(warnings[0].key, 'B');
 });
 
+test('the hash-in-value warning never repeats the value (it is often a password)', () => {
+  const password = ['Tr0ub', '4dor'].join('');
+  const { warnings } = parseEnv(`DB_PASSWORD=${password}#9xQ\n`);
+  assert.equal(warnings[0].code, 'hash-in-value');
+  assert.ok(!warnings[0].message.includes(password), warnings[0].message);
+  assert.ok(!warnings[0].message.includes('9xQ'), warnings[0].message);
+});
+
 test('single quotes are literal, double quotes expand escapes', () => {
   const v = values(`S='a\\nb # not a comment'\nD="a\\nb\\t\\"q\\" \\\\ # still value"\nB=\`x 'y' "z"\`\n`);
   assert.equal(v.S, 'a\\nb # not a comment');

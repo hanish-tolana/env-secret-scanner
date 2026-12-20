@@ -135,7 +135,8 @@ export function parseEnv(input) {
             line: lineNo,
             code: 'hash-in-value',
             key,
-            message: `${key}: "#" starts a comment, so the value is cut to "${raw.trim()}". Quote the value if "#" belongs to it`,
+            // Never echo the value: it is often a password, and this message is printed.
+            message: `${key}: "#" starts a comment, so the value is cut off at the "#". Quote the value if "#" belongs to it`,
           });
         }
       }

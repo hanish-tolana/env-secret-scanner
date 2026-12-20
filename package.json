@@ -1,6 +1,6 @@
 {
   "name": "envkeeper",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Keep .env files in sync with .env.example and keep secrets out of git. Zero dependencies.",
   "type": "module",
   "bin": {

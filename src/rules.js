@@ -86,6 +86,7 @@ export function isSecretName(name) {
   for (let k = 0; k < words.length; k++) {
     const w = words[k];
     if (SECRET_WORDS.has(w)) return true;
+    if (/.(?:password|passwd|secret|token)$/.test(w)) return true; // PGPASSWORD, CLIENTSECRET, AUTHTOKEN
     if (w === 'key' && k > 0 && KEY_QUALIFIERS.has(words[k - 1])) return true;
   }
   return false;
@@ -131,7 +132,8 @@ export const RULES = [
   {
     id: 'aws-secret-access-key',
     name: 'AWS secret access key',
-    re: /(?<![A-Za-z0-9/+=])([A-Za-z0-9/+]{40})(?![A-Za-z0-9/+=])/g,
+    // "=" may come before the key (AWS_SECRET_ACCESS_KEY=...), but not after it (base64 padding).
+    re: /(?<![A-Za-z0-9/+])([A-Za-z0-9/+]{40})(?![A-Za-z0-9/+=])/g,
     validate: (s, ctx) =>
       hasUpper(s) && hasLower(s) && hasDigit(s) && entropy(s) >= 4 &&
       nearby(ctx, /aws|\b(?:AKIA|ASIA)[A-Z0-9]{16}\b/i),
@@ -154,7 +156,7 @@ export const RULES = [
   {
     id: 'slack-token',
     name: 'Slack token',
-    re: /\b(xox[abprs]-[A-Za-z0-9-]{10,})(?![A-Za-z0-9-])/g,
+    re: /\b((?:xox[abprse]|xapp)-[A-Za-z0-9-]{10,})(?![A-Za-z0-9-])/g, // xapp-: app-level tokens
   },
   {
     id: 'slack-webhook',
@@ -192,7 +194,8 @@ export const RULES = [
   {
     id: 'twilio-auth-token',
     name: 'Twilio auth token',
-    re: /twilio[\w.-]*?(?:auth|token|secret)[\w.-]*['"]?\s*[:=]\s*['"]?([0-9a-f]{32})\b/gi,
+    // Bounded name parts: unbounded ones backtrack for minutes on a long line of identifiers.
+    re: /twilio[\w.-]{0,40}?(?:auth|token|secret)[\w.-]{0,40}['"]?\s*[:=]\s*['"]?([0-9a-f]{32})\b/gi,
   },
   {
     id: 'sendgrid-api-key',
@@ -207,7 +210,8 @@ export const RULES = [
   {
     id: 'jwt',
     name: 'JSON Web Token',
-    re: /\b(eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,})/g,
+    // Start only where a run of token characters starts, so long runs are not rescanned (quadratic).
+    re: /(?<![A-Za-z0-9_-])(eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,})/g,
   },
   {
     id: 'connection-string-password',

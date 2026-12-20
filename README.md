@@ -243,7 +243,7 @@ With `--json`, the output is a single JSON object (`ok`, `findings`, `problems`,
 | `github-token` | GitHub tokens (`ghp_`, `gho_`, `ghu_`, `ghs_`, `ghr_`) |
 | `github-fine-grained-token` | GitHub fine-grained tokens (`github_pat_…`) |
 | `gitlab-token` | GitLab personal access tokens (`glpat-…`) |
-| `slack-token` | Slack tokens (`xoxb-`, `xoxp-`, `xoxa-`, `xoxr-`, `xoxs-`) |
+| `slack-token` | Slack tokens (`xoxb-`, `xoxp-`, `xoxa-`, `xoxr-`, `xoxs-`, `xoxe-`) and app-level tokens (`xapp-`) |
 | `slack-webhook` | Slack incoming webhook URLs |
 | `stripe-secret-key` | Stripe live secret and restricted keys |
 | `google-api-key` | Google API keys (`AIza…`) |

@@ -46,6 +46,7 @@ export const fake = {
   githubFineGrained: () => j('github', '_pat_', rand(22, ALNUM, 14), '_', rand(59, ALNUM, 15)),
   gitlab: () => j('gl', 'pat-', rand(20, ALNUM, 16)),
   slackToken: () => j('xo', 'xb-', rand(12, '0123456789', 17), '-', rand(24, ALNUM, 18)),
+  slackAppToken: () => j('xa', 'pp-1-A', rand(10, UPPER_NUM, 36), '-', rand(13, '0123456789', 37), '-', rand(64, HEX, 38)),
   slackWebhook: () => j('https://hooks.', 'slack.com/services/T', rand(10, UPPER_NUM, 19), '/B', rand(10, UPPER_NUM, 20), '/', rand(24, ALNUM, 21)),
   stripe: (prefix = 'sk') => j(prefix, '_li', 've_', rand(24, ALNUM, 22)),
   google: () => j('AI', 'za', rand(35, ALNUM + '_-', 23)),

@@ -51,7 +51,7 @@ function overlaps(spans, start, end) {
 export function scanText(text, options = {}) {
   const filePath = options.path || '';
   const codeFile = options.codeFile ?? isCodeFile(filePath);
-  const lines = String(text).split(/\r?\n/);
+  const lines = String(text).split(/\r\n?|\n/); // same line breaks as parse.js, old Mac "\r" included
   const findings = [];
 
   for (let index = 0; index < lines.length; index++) {

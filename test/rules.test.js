@@ -15,7 +15,12 @@ const CASES = [
   ['aws-access-key-id', [`id = ${fake.awsKeyId()}`], ['AKIA_NOT_A_KEY', 'AKIAshort123']],
   ['aws-secret-access-key', [
     `aws_secret_access_key = ${fake.awsSecret()}`,
+    // .env style: the "=" right before the key must not hide it
+    `AWS_SECRET_ACCESS_KEY=${fake.awsSecret()}`,
+    `AWS_KEY=${fake.awsSecret()}`,
   ], [
+    // the first 40 characters of a longer base64 value
+    `aws_blob = ${fake.awsSecret()}${rand(8, 'ABCDEFGHabcdefgh0123', 5)}=`,
     // 40 hex chars, e.g. a git commit id, is not an AWS secret
     `aws_commit = ${rand(40, '0123456789abcdef', 3)}`,
     // a random 40-char string with nothing AWS-related nearby
@@ -27,7 +32,7 @@ const CASES = [
   ]],
   ['github-fine-grained-token', [fake.githubFineGrained()], ['github_pat_tooShort']],
   ['gitlab-token', [`GITLAB=${fake.gitlab()}`], ['glpat-short']],
-  ['slack-token', [fake.slackToken()], ['xoxz-123456789012', 'xoxb-short']],
+  ['slack-token', [fake.slackToken(), fake.slackAppToken()], ['xoxz-123456789012', 'xoxb-short']],
   ['slack-webhook', [`url: ${fake.slackWebhook()}`], ['https://hooks.slack.com/', 'https://example.com/services/T00/B00/x']],
   ['stripe-secret-key', [fake.stripe('sk'), fake.stripe('rk')], [
     ['sk', '_test_', rand(24)].join(''),
@@ -152,7 +157,7 @@ describe('helpers', () => {
   test('splitWords and isSecretName', () => {
     assert.deepEqual(splitWords('stripeAPIKey'), ['stripe', 'api', 'key']);
     assert.deepEqual(splitWords('DB_PASSWORD'), ['db', 'password']);
-    for (const n of ['DB_PASSWORD', 'apiKey', 'API_KEY', 'client-secret', 'GITHUB_TOKEN', 'privateKey', 'SECRET_KEY_BASE', 'DB_PASS', 'apikey']) {
+    for (const n of ['DB_PASSWORD', 'apiKey', 'API_KEY', 'client-secret', 'GITHUB_TOKEN', 'privateKey', 'SECRET_KEY_BASE', 'DB_PASS', 'apikey', 'PGPASSWORD', 'CLIENTSECRET', 'authtoken']) {
       assert.equal(isSecretName(n), true, n);
     }
     for (const n of ['TOKEN_URL', 'PASSWORD_MIN_LENGTH', 'tokenizer', 'key', 'cacheKey', 'SECRET_NAME', 'PORT', 'NODE_ENV']) {
@@ -168,6 +173,21 @@ describe('helpers', () => {
 
   test('envkeeper:allow on a line silences it', () => {
     assert.deepEqual(rulesIn(`TOKEN=${fake.githubToken()} # envkeeper:allow`), []);
+  });
+
+  test('long lines of identifiers do not make a rule backtrack for minutes', () => {
+    // Each of these took 20+ seconds before the rules were bounded (cubic / quadratic backtracking).
+    for (const line of ['twilio_auth_'.repeat(2000), 'eyJ-'.repeat(50000)]) {
+      const start = Date.now();
+      scanText(line, { path: 'bundle.txt' });
+      assert.ok(Date.now() - start < 3000, `${line.slice(0, 12)}… took ${Date.now() - start} ms`);
+    }
+  });
+
+  test('old Mac line endings (\\r) count as line breaks', () => {
+    const [f] = scanText(`a=1\rb=2\rtoken=${fake.githubToken()}\r`, { path: 'x.txt' });
+    assert.equal(f.line, 3);
+    assert.equal(f.column, 'token='.length + 1);
   });
 
   test('findings carry line, column and a redacted preview', () => {
