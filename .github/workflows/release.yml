@@ -1,0 +1,62 @@
+name: Release binaries
+
+# Runs when a version tag such as v1.0.0 is pushed. Builds standalone programs
+# for Windows, macOS and Linux (no Node.js needed) and attaches them to a GitHub Release.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+
+      - name: Run tests
+        run: npm test
+
+      - uses: oven-sh/setup-bun@v2
+
+      - name: Compile standalone binaries
+        run: |
+          mkdir -p dist
+          build() { bun build ./bin/envkeeper.js --compile --minify --target="$1" --outfile "dist/$2"; }
+          build bun-windows-x64  envkeeper-windows-x64.exe
+          build bun-darwin-arm64 envkeeper-macos-arm64
+          build bun-darwin-x64   envkeeper-macos-x64
+          build bun-linux-x64    envkeeper-linux-x64
+          build bun-linux-arm64  envkeeper-linux-arm64
+          ls -la dist
+
+      - name: Smoke-test the Linux binary
+        run: |
+          ./dist/envkeeper-linux-x64 --version
+          ./dist/envkeeper-linux-x64 rules
+          ./dist/envkeeper-linux-x64 scan
+
+      - name: Checksums
+        run: cd dist && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: envkeeper-binaries
+          path: dist/*
+          if-no-files-found: error
+
+      - name: Create release
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/* \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "$GITHUB_REF_NAME" \
+            --generate-notes

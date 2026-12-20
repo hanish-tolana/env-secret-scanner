@@ -1,0 +1,41 @@
+{
+  "name": "envkeeper",
+  "version": "1.0.0",
+  "description": "Keep .env files in sync with .env.example and keep secrets out of git. Zero dependencies.",
+  "type": "module",
+  "bin": {
+    "envkeeper": "bin/envkeeper.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test \"test/*.test.js\"",
+    "site": "node scripts/site.mjs"
+  },
+  "keywords": [
+    "dotenv",
+    "env",
+    "secrets",
+    "secret-scanning",
+    "pre-commit",
+    "git-hook",
+    "cli"
+  ],
+  "author": "hanish-tolana",
+  "license": "MIT",
+  "homepage": "https://hanish-tolana.github.io/envkeeper/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/hanish-tolana/envkeeper.git"
+  },
+  "bugs": {
+    "url": "https://github.com/hanish-tolana/envkeeper/issues"
+  }
+}

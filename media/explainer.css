@@ -1,0 +1,683 @@
+/* envkeeper explainer scene, 1920x1080. Builds on the website's glass.css and styles.css.
+   Every moving value is set by explainer.js render(t); nothing here depends on wall-clock time. */
+
+html,
+body {
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  scroll-behavior: auto;
+}
+
+body.stage {
+  --mono: "Cascadia Mono", "Cascadia Code", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --grain-opacity: 0.04;
+  font-size: 24px;
+}
+
+.sc {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  visibility: hidden;
+}
+
+.glass {
+  --r: 28px;
+}
+
+/* ------------------------------------------------------------ windows and code */
+
+.win {
+  position: absolute;
+  overflow: hidden;
+  border-radius: 26px;
+}
+
+.win-bar,
+.ed-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 56px;
+  padding: 0 22px;
+  border-bottom: 1px solid var(--separator);
+}
+
+.win-bar .lights i {
+  width: 14px;
+  height: 14px;
+}
+
+.win-title {
+  flex: 1;
+  margin-right: 60px;
+  text-align: center;
+  color: var(--text-2);
+  font: 600 20px var(--mono);
+}
+
+.ed-name {
+  font: 600 20px var(--mono);
+}
+
+.ed-note {
+  margin-left: auto;
+  color: var(--text-2);
+  font-size: 18px;
+  font-weight: 550;
+}
+
+.code-view {
+  --lh: 40px;
+  display: flex;
+  padding: 16px 0 18px;
+  font: 25px / var(--lh) var(--mono);
+  font-variant-ligatures: none;
+  background: var(--code-bg);
+}
+
+/* A darker code background, so line marks keep their real colour over the green aurora. */
+.ed .code-view {
+  background: rgb(8 10 14 / 52%);
+}
+
+.code-view.small {
+  --lh: 29px;
+  padding: 12px 0 14px;
+  font-size: 17.5px;
+}
+
+.code-view.mid {
+  --lh: 31px;
+  padding: 12px 0 14px;
+  font-size: 18.5px;
+}
+
+.cv-gutter {
+  flex: none;
+  width: 3.1em;
+  padding-right: 0.9em;
+  color: var(--text-3);
+  text-align: right;
+  font-size: 0.82em;
+  line-height: calc(var(--lh));
+  user-select: none;
+}
+
+.cv-gutter span {
+  display: block;
+  height: var(--lh);
+}
+
+.cv-code {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding-right: 22px;
+  overflow: hidden;
+  font: inherit;
+  white-space: pre;
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent);
+  mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent);
+}
+
+.cv-code .ln {
+  margin: 0 -10px;
+  padding: 0 10px;
+  border-radius: 8px;
+}
+
+/* Stronger line marks than the website: they have to read at a glance in a video. */
+.code-view .ln.m-err {
+  background: color-mix(in oklab, var(--danger) 26%, transparent);
+  box-shadow: inset 4px 0 0 var(--danger);
+}
+
+.code-view .ln.m-warn {
+  background: color-mix(in oklab, var(--warn) 22%, transparent);
+  box-shadow: inset 4px 0 0 var(--warn);
+}
+
+.code-view .ln.m-removed {
+  box-shadow: inset 4px 0 0 var(--accent);
+}
+
+.code-view .ln.m-kept {
+  box-shadow: inset 4px 0 0 var(--info);
+}
+
+.unmarked .tk-secret {
+  background: none;
+  text-decoration-color: transparent;
+}
+
+.code-view .tk-secret {
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+
+/* ------------------------------------------------------------ terminals */
+
+.term {
+  position: absolute;
+  overflow: hidden;
+  border-radius: 26px;
+  color: var(--term-text);
+  background: var(--term-bg);
+}
+
+.term::before {
+  display: none;
+}
+
+.term-body {
+  padding: 22px 30px;
+  font: 23px/1.6 var(--mono);
+  font-variant-ligatures: none;
+  white-space: pre;
+}
+
+#s1-win {
+  left: 170px;
+  top: 92px;
+  width: 1320px;
+}
+
+#s1-term {
+  left: 1000px;
+  top: 580px;
+  width: 800px;
+}
+
+#s1-term .term-body {
+  font-size: 27px;
+}
+
+/* ------------------------------------------------------------ liquid glass pieces */
+
+.flag {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 22px 36px 22px 28px;
+  font-size: 34px;
+  font-weight: 680;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  --tone: var(--danger);
+}
+
+/* Lighter tint than usual so the bending of the text underneath reads clearly. */
+.flag.liquid.tinted {
+  background: linear-gradient(180deg, rgb(12 14 22 / 32%), rgb(12 14 22 / 44%));
+}
+
+.flag.t-ok {
+  --tone: var(--ok);
+}
+
+.flag .term-badge-dot {
+  width: 16px;
+  height: 16px;
+  box-shadow: 0 0 0 6px color-mix(in oklab, var(--tone) 28%, transparent);
+}
+
+.seg {
+  position: absolute;
+  left: 50%;
+  top: 54px;
+  translate: -50% 0;
+  padding: 6px;
+}
+
+.seg > button {
+  width: 210px;
+  min-height: 62px;
+  font-size: 27px;
+  font-weight: 650;
+}
+
+.seg .segmented-thumb {
+  left: 6px;
+  top: 6px;
+  bottom: 6px;
+  width: 210px;
+  background: rgb(255 255 255 / 16%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 30%),
+    0 6px 18px rgb(0 0 0 / 25%);
+}
+
+/* ------------------------------------------------------------ 1b brand */
+
+.lockup {
+  position: absolute;
+  inset: 0 0 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 44px;
+}
+
+#logo {
+  width: 190px;
+  height: 190px;
+  filter: drop-shadow(0 30px 50px color-mix(in oklab, var(--accent) 34%, transparent));
+}
+
+.wordmark {
+  margin: 0;
+  font-size: 150px;
+  font-weight: 760;
+  letter-spacing: -0.045em;
+  line-height: 1;
+  background: linear-gradient(100deg, #fff 20%, #b8f5cf 55%, #7ee0d4 90%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  padding-bottom: 0.08em;
+}
+
+/* ------------------------------------------------------------ 2 check */
+
+#s2-env,
+#s2-example {
+  top: 158px;
+  width: 530px;
+}
+
+#s2-env {
+  left: 112px;
+}
+
+#s2-example {
+  left: 662px;
+}
+
+.panel {
+  position: absolute;
+  left: 1212px;
+  top: 158px;
+  width: 596px;
+  height: 660px;
+  padding: 26px 26px 20px;
+  border-radius: 28px;
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding-bottom: 20px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--separator);
+}
+
+.big-ring {
+  --ring: var(--danger);
+  width: 76px;
+  height: 76px;
+}
+
+.big-ring circle {
+  stroke-width: 4.2;
+}
+
+.panel-title {
+  margin: 0;
+  font-size: 32px;
+  font-weight: 720;
+  letter-spacing: -0.025em;
+  white-space: nowrap;
+}
+
+.panel-title .n-err {
+  color: var(--danger);
+}
+
+.panel-title .n-warn {
+  color: var(--warn);
+}
+
+.panel-cmd {
+  margin: 4px 0 0;
+  color: var(--text-2);
+  font: 19px var(--mono);
+}
+
+#s2-exit {
+  margin-left: auto;
+  min-height: 42px;
+  padding: 0 18px;
+  font: 650 21px var(--mono);
+}
+
+.issues-v {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.iss {
+  display: flex;
+  gap: 16px;
+  padding: 12px 16px;
+  border-radius: 18px;
+  background: var(--fill-2);
+}
+
+.iss-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin-top: 1px;
+  border-radius: 50%;
+  color: var(--danger);
+  background: color-mix(in oklab, var(--danger) 18%, transparent);
+  font-weight: 800;
+  font-size: 20px;
+}
+
+.iss.lv-warning .iss-icon {
+  color: var(--warn);
+  background: color-mix(in oklab, var(--warn) 18%, transparent);
+}
+
+.iss-msg {
+  margin: 0;
+  font-size: 19px;
+  line-height: 1.28;
+  font-weight: 560;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.iss-meta {
+  margin: 5px 0 0;
+  color: var(--text-3);
+  font: 15px var(--mono);
+}
+
+/* ------------------------------------------------------------ 3 scan */
+
+#s3-term {
+  left: 270px;
+  top: 158px;
+  width: 1380px;
+  height: 670px;
+}
+
+#s3-term .win-bar {
+  border-bottom-color: rgb(255 255 255 / 8%);
+}
+
+#s3-term .win-title {
+  color: var(--term-dim);
+}
+
+/* ------------------------------------------------------------ 4 init */
+
+#s4-env,
+#s4-out {
+  top: 168px;
+  width: 770px;
+}
+
+#s4-env {
+  left: 112px;
+}
+
+#s4-out {
+  left: 1038px;
+}
+
+.arrow {
+  position: absolute;
+  left: 912px;
+  top: 380px;
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  color: var(--accent);
+}
+
+.arrow svg {
+  width: 44px;
+  height: 44px;
+}
+
+.summary {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 680px;
+  text-align: center;
+  font: 25px/1.65 var(--mono);
+  color: var(--text-2);
+}
+
+.summary .t-cmd {
+  color: var(--text);
+}
+
+.summary .t-path {
+  color: #39c5cf;
+}
+
+.legend {
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+  margin-top: 14px;
+  font-family: var(--font);
+}
+
+.legend .chip {
+  min-height: 40px;
+  padding: 0 18px;
+  font-size: 19px;
+  gap: 10px;
+}
+
+.legend .chip i {
+  width: 12px;
+  height: 12px;
+  border-radius: 4px;
+  background: currentColor;
+}
+
+.chip.info {
+  color: var(--info);
+  background: color-mix(in oklab, var(--info) 15%, transparent);
+}
+
+/* ------------------------------------------------------------ 5 platforms */
+
+.cards {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 190px;
+  display: flex;
+  justify-content: center;
+  gap: 40px;
+}
+
+.card {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 10px;
+  width: 400px;
+  height: 300px;
+  border-radius: 32px;
+}
+
+.card svg {
+  width: 84px;
+  height: 84px;
+  margin-bottom: 12px;
+  color: var(--accent);
+}
+
+.card strong {
+  font-size: 44px;
+  font-weight: 720;
+  letter-spacing: -0.03em;
+}
+
+.card span {
+  color: var(--text-2);
+  font-size: 25px;
+}
+
+.pills {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 580px;
+  display: flex;
+  justify-content: center;
+  gap: 26px;
+}
+
+.fact {
+  padding: 18px 34px;
+  font-size: 30px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.fact b {
+  color: var(--accent);
+}
+
+/* ------------------------------------------------------------ 6 end card */
+
+.end {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: 30px;
+  text-align: center;
+}
+
+.end-logo {
+  width: 150px;
+  height: 150px;
+  filter: drop-shadow(0 26px 44px color-mix(in oklab, var(--accent) 34%, transparent));
+}
+
+.end-name {
+  margin: 30px 0 0;
+  font-size: 112px;
+  font-weight: 760;
+  letter-spacing: -0.045em;
+  line-height: 1.05;
+}
+
+.end-line {
+  margin: 14px 0 0;
+  font-size: 40px;
+  font-weight: 560;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+
+.end-line .mono {
+  font-family: var(--mono);
+  font-size: 0.9em;
+}
+
+.end-meta {
+  margin: 12px 0 0;
+  color: var(--text-2);
+  font-size: 29px;
+}
+
+.end-url {
+  margin-top: 50px;
+  padding: 22px 44px;
+  font-size: 38px;
+  font-weight: 680;
+  letter-spacing: -0.02em;
+  color: #c9f7da;
+}
+
+.end-cmd {
+  margin: 30px 0 0;
+  font: 30px var(--mono);
+  color: var(--text-2);
+}
+
+.end-cmd b {
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* ------------------------------------------------------------ captions */
+
+.scrim {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 300px;
+  background: linear-gradient(180deg, transparent, rgb(0 0 0 / 42%));
+  pointer-events: none;
+}
+
+.caps {
+  position: absolute;
+  left: 115px;
+  right: 115px;
+  bottom: 66px;
+  height: 170px;
+}
+
+.cap {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: max-content;
+  max-width: 1690px;
+  padding: 14px 36px 16px;
+  border-radius: 30px;
+  translate: -50% 0;
+  text-align: center;
+  text-wrap: balance;
+  font-size: 54px;
+  line-height: 1.2;
+  font-weight: 650;
+  letter-spacing: -0.022em;
+  color: #fff;
+  background: rgb(10 12 18 / 66%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 16%),
+    inset 0 0 0 1px rgb(255 255 255 / 7%),
+    0 18px 40px -16px rgb(0 0 0 / 60%);
+  opacity: 0;
+}
+
+.cap .mono {
+  font-family: var(--mono);
+  font-size: 0.86em;
+  font-weight: 600;
+}

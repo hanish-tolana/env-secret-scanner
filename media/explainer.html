@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>envkeeper explainer (video scene)</title>
+  <!-- Rendered to video by render.mjs (see media/README.md). Uses the website's own design system. -->
+  <link rel="stylesheet" href="../site/glass.css">
+  <link rel="stylesheet" href="../site/styles.css">
+  <link rel="stylesheet" href="explainer.css">
+</head>
+<body class="stage">
+  <div class="aurora" aria-hidden="true"><div class="aurora-layer"><i></i><i></i><i></i></div></div>
+
+  <!-- 1. Hook: a key pasted into code, committed, pushed -->
+  <section class="sc" id="s1">
+    <div class="win glass" id="s1-win">
+      <div class="win-bar"><span class="lights"><i></i><i></i><i></i></span><span class="win-title" id="s1-name"></span></div>
+      <div class="code-view unmarked" id="s1-code"></div>
+    </div>
+    <div class="term glass" id="s1-term">
+      <div class="term-body"><div class="t-line"><span class="t-path">~/shop</span> <span class="t-dollar">$</span> <span class="t-cmd" id="s1-cmd"></span><span class="t-caret" id="s1-caret"></span></div><div class="t-line a-gray" id="s1-out">   8c1f2e4..3a9d7b0  main -&gt; main</div></div>
+    </div>
+    <div class="liquid tinted pill flag t-danger" id="s1-flag"><span class="term-badge-dot"></span>Pushed to a public repository</div>
+  </section>
+
+  <!-- 1b. Brand -->
+  <section class="sc" id="s1b">
+    <div class="lockup">
+      <img src="../site/icons/icon-512.png" alt="" id="logo">
+      <h1 class="wordmark" id="wordmark">envkeeper</h1>
+    </div>
+  </section>
+
+  <!-- Mode switch shared by scenes 2 to 4 -->
+  <div class="sc" id="modes-layer">
+    <div class="segmented liquid seg" id="modes">
+      <span class="segmented-thumb" id="modes-thumb"></span>
+      <button type="button" aria-selected="true">Check</button>
+      <button type="button" aria-selected="false">Scan</button>
+      <button type="button" aria-selected="false">Init</button>
+    </div>
+  </div>
+
+  <!-- 2. Check -->
+  <section class="sc" id="s2">
+    <div class="win glass ed" id="s2-env">
+      <div class="ed-head"><span class="ed-name">.env</span></div>
+      <div class="code-view small" id="s2-env-code"></div>
+    </div>
+    <div class="win glass ed" id="s2-example">
+      <div class="ed-head"><span class="ed-name">.env.example</span></div>
+      <div class="code-view small" id="s2-example-code"></div>
+    </div>
+    <div class="panel glass" id="s2-panel">
+      <div class="panel-head">
+        <svg class="ring big-ring" id="s2-ring" viewBox="0 0 48 48" aria-hidden="true">
+          <circle class="ring-track" cx="24" cy="24" r="20"/>
+          <circle class="ring-bar" cx="24" cy="24" r="20" pathLength="100"/>
+          <path class="ring-icon ring-bad" d="M18 18l12 12M30 18L18 30"/>
+        </svg>
+        <div>
+          <p class="panel-title" id="s2-title"></p>
+          <p class="panel-cmd" id="s2-cmd"></p>
+        </div>
+        <span class="chip exit-chip danger" id="s2-exit">exit 1</span>
+      </div>
+      <ul class="issues-v" id="s2-issues"></ul>
+    </div>
+  </section>
+
+  <!-- 3. Hook + blocked commit -->
+  <section class="sc" id="s3">
+    <div class="term glass" id="s3-term">
+      <div class="win-bar"><span class="lights"><i></i><i></i><i></i></span><span class="win-title">~/shop</span></div>
+      <div class="term-body" id="s3-body"></div>
+    </div>
+    <div class="liquid tinted pill flag t-ok" id="s3-ok"><span class="term-badge-dot"></span>Hook installed</div>
+    <div class="liquid tinted pill flag t-danger" id="s3-badge"><span class="term-badge-dot"></span>Commit blocked</div>
+  </section>
+
+  <!-- 4. Init -->
+  <section class="sc" id="s4">
+    <div class="win glass ed" id="s4-env">
+      <div class="ed-head"><span class="ed-name">.env</span><span class="ed-note">your real values</span></div>
+      <div class="code-view mid" id="s4-env-code"></div>
+    </div>
+    <div class="arrow liquid" id="s4-arrow">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </div>
+    <div class="win glass ed" id="s4-out">
+      <div class="ed-head"><span class="ed-name">.env.example</span><span class="ed-note">safe to commit</span></div>
+      <div class="code-view mid" id="s4-out-code"></div>
+    </div>
+    <div class="summary" id="s4-summary">
+      <div id="s4-sum-cmd"><span class="t-path">$</span> <span class="t-cmd">envkeeper init --keep-defaults</span></div>
+      <div id="s4-summary-out"></div>
+      <div class="legend" id="s4-legend"><span class="chip accent"><i></i>Secret value removed</span><span class="chip info"><i></i>Safe default kept</span></div>
+    </div>
+  </section>
+
+  <!-- 5. Platforms -->
+  <section class="sc" id="s5">
+    <div class="cards">
+      <div class="card glass">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2.5"/><path d="M8 20h8M12 16v4"/></svg>
+        <strong>Windows</strong><span>A single .exe</span>
+      </div>
+      <div class="card glass">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="11" rx="2"/><path d="M2 19h20"/></svg>
+        <strong>macOS</strong><span>Apple silicon and Intel</span>
+      </div>
+      <div class="card glass">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9l3 3-3 3M12.5 15H17"/></svg>
+        <strong>Linux</strong><span>x64 and ARM64</span>
+      </div>
+    </div>
+    <div class="pills">
+      <span class="liquid tinted pill fact">Zero dependencies</span>
+      <span class="liquid tinted pill fact"><b id="rule-count"></b> detection rules</span>
+      <span class="liquid tinted pill fact">Or run it with npx</span>
+    </div>
+  </section>
+
+  <!-- End card -->
+  <section class="sc" id="s6">
+    <div class="end">
+      <img src="../site/icons/icon-512.png" alt="" class="end-logo">
+      <h2 class="end-name">envkeeper</h2>
+      <p class="end-line">Keep <span class="mono">.env</span> in sync. Keep secrets out of git.</p>
+      <p class="end-meta">Free · Open source · Windows · macOS · Linux</p>
+      <div class="liquid tinted pill end-url" id="end-url"></div>
+      <p class="end-cmd" id="end-cmd"></p>
+    </div>
+  </section>
+
+  <!-- Captions (no voice-over: the captions carry the story) -->
+  <div class="scrim" id="scrim"></div>
+  <div class="caps" id="caps"></div>
+
+  <script src="explainer-data.js"></script>
+  <script src="explainer.js"></script>
+</body>
+</html>

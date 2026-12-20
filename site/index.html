@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>envkeeper: keep .env in sync and secrets out of git</title>
+  <meta name="description" content="A free, open-source command-line tool with zero dependencies. It checks .env against .env.example, finds API keys before you commit them, and writes a safe example file. Try it in your browser.">
+  <meta name="theme-color" content="#06070b" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#eef0f6" media="(prefers-color-scheme: light)">
+  <meta property="og:title" content="envkeeper">
+  <meta property="og:description" content="Keep .env in sync with .env.example and keep secrets out of git. Free, open source, zero dependencies.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://hanish-tolana.github.io/envkeeper/">
+  <meta property="og:image" content="https://hanish-tolana.github.io/envkeeper/media/explainer-poster.jpg">
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="preload" href="fonts/InterVariable-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="glass.css">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#playground">Skip to the playground</a>
+
+  <header class="navbar liquid">
+    <a class="brand" href="#top" aria-label="envkeeper home">
+      <img src="icons/icon-192.png" alt="" width="32" height="32">
+      <span>envkeeper</span>
+    </a>
+    <nav class="nav-links" aria-label="Sections">
+      <a href="#playground">Playground</a>
+      <a href="#how">How it works</a>
+      <a href="#rules">Rules</a>
+      <a href="#download">Download</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <div class="nav-actions">
+      <a class="btn liquid sm" href="https://github.com/hanish-tolana/envkeeper">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16"/></svg>
+        Source
+      </a>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- ============================================================ hero -->
+    <section class="hero wrap">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="dot live"></span>Free · Open source · Zero dependencies</p>
+        <h1 class="display">Secrets stay out of git.<br><span class="shine-text">.env stays in sync.</span></h1>
+        <p class="lead">One small command-line tool. It checks your <code>.env</code> against <code>.env.example</code>, finds API keys before you commit them, and writes a safe example file for you.</p>
+
+        <div class="install glass thin">
+          <div class="segmented install-tabs" role="tablist" aria-label="How to run envkeeper">
+            <button type="button" role="tab" aria-selected="true" data-value="npx">npx</button>
+            <button type="button" role="tab" aria-selected="false" data-value="npm">npm</button>
+            <button type="button" role="tab" aria-selected="false" data-value="binary">Binary</button>
+          </div>
+          <div class="install-line">
+            <span class="install-prompt" aria-hidden="true">$</span>
+            <code class="install-cmd" id="install-cmd">npx github:hanish-tolana/envkeeper check</code>
+            <a class="btn sm primary install-download" id="install-download" href="#download" hidden>Download</a>
+            <button class="btn icon sm liquid copy-btn" type="button" data-copy="#install-cmd" aria-label="Copy command">
+              <svg class="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M15 9V6.5A2.5 2.5 0 0 0 12.5 4h-6A2.5 2.5 0 0 0 4 6.5v6A2.5 2.5 0 0 0 6.5 15H9"/></svg>
+              <svg class="i-done" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+            </button>
+          </div>
+          <p class="install-note small subtle" id="install-note">Needs Node.js 18 or newer. Nothing to install.</p>
+        </div>
+
+        <div class="hero-cta">
+          <a class="btn primary lg" href="#playground">
+            Try it in your browser
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>
+          </a>
+          <a class="btn liquid lg" href="#download">Download</a>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <div class="terminal glass" data-tilt="2.5">
+          <div class="terminal-bar">
+            <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="terminal-title mono">~/shop</span>
+            <span class="terminal-tag small">real output</span>
+          </div>
+          <pre class="terminal-body" id="hero-term" aria-label="envkeeper running in a terminal"></pre>
+        </div>
+        <div class="term-badge liquid tinted pill" id="hero-badge" aria-hidden="true">
+          <span class="term-badge-dot"></span><span class="term-badge-text">envkeeper</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ playground -->
+    <section class="section wrap" id="playground" aria-labelledby="pg-title">
+      <div class="section-head">
+        <p class="eyebrow">Playground</p>
+        <h2 class="title" id="pg-title">Try it on your own files.</h2>
+        <p class="lead">This is the real envkeeper code, running in your browser. Nothing is uploaded and nothing is saved. Paste a file, drop one in, or play with the samples.</p>
+      </div>
+
+      <div class="pg glass" id="pg" data-mode="check">
+        <div class="pg-bar">
+          <div class="segmented liquid pg-modes" role="tablist" aria-label="Command">
+            <button type="button" role="tab" aria-selected="true" data-value="check" aria-controls="pg">Check</button>
+            <button type="button" role="tab" aria-selected="false" data-value="scan" aria-controls="pg">Scan</button>
+            <button type="button" role="tab" aria-selected="false" data-value="init" aria-controls="pg">Init</button>
+          </div>
+          <p class="pg-mode-hint small muted" id="pg-hint">Compare <code>.env</code> with <code>.env.example</code>.</p>
+          <div class="pg-actions">
+            <span class="chip ok pg-local">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+              Runs locally
+            </span>
+            <button class="btn sm liquid" type="button" id="pg-sample">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v6h6"/><path d="M5.5 15a7 7 0 1 0 1.6-7.3L4 10"/></svg>
+              Sample
+            </button>
+            <button class="btn sm liquid" type="button" id="pg-clear">Clear</button>
+          </div>
+        </div>
+
+        <div class="pg-grid">
+          <!-- inputs -->
+          <div class="pg-inputs">
+            <div class="pg-pane" data-pane="check">
+              <div class="code" data-editor="check-env" data-name=".env" data-syntax="env"></div>
+              <div class="code" data-editor="check-example" data-name=".env.example" data-syntax="env"></div>
+            </div>
+
+            <div class="pg-pane" data-pane="scan" hidden>
+              <div class="files" role="tablist" aria-label="Files to scan" id="scan-files"></div>
+              <div class="code" data-editor="scan" data-name="" data-syntax="code" data-rename="true"></div>
+            </div>
+
+            <div class="pg-pane" data-pane="init" hidden>
+              <div class="code" data-editor="init-env" data-name=".env" data-syntax="env"></div>
+            </div>
+          </div>
+
+          <!-- results -->
+          <div class="pg-results">
+            <div class="result-head">
+              <svg class="ring" viewBox="0 0 48 48" aria-hidden="true">
+                <circle class="ring-track" cx="24" cy="24" r="20"/>
+                <circle class="ring-bar" cx="24" cy="24" r="20" pathLength="100"/>
+                <path class="ring-icon ring-ok" d="M16.5 24.5l5 5 10-11"/>
+                <path class="ring-icon ring-bad" d="M18 18l12 12M30 18L18 30"/>
+                <path class="ring-icon ring-warn" d="M24 16v10M24 31.5v.5"/>
+              </svg>
+              <div class="result-summary">
+                <p class="result-title" id="result-title" aria-live="polite">&nbsp;</p>
+                <p class="result-cmd mono small" id="result-cmd">$ envkeeper check</p>
+              </div>
+              <span class="chip exit-chip mono" id="exit-chip">exit 0</span>
+            </div>
+
+            <div class="result-tools">
+              <div class="segmented result-views" role="tablist" aria-label="Output view">
+                <button type="button" role="tab" aria-selected="true" data-value="list" id="view-list">Issues</button>
+                <button type="button" role="tab" aria-selected="false" data-value="term">Terminal</button>
+                <button type="button" role="tab" aria-selected="false" data-value="json">JSON</button>
+              </div>
+              <label class="switch opt" data-opt="strict">
+                <input type="checkbox" role="switch" id="opt-strict">
+                <span class="switch-ui"></span>
+                <span class="mono small">--strict</span>
+              </label>
+              <label class="switch opt" data-opt="keep" hidden>
+                <input type="checkbox" role="switch" id="opt-keep" checked>
+                <span class="switch-ui"></span>
+                <span class="mono small">--keep-defaults</span>
+              </label>
+            </div>
+
+            <div class="result-body">
+              <div class="result-view" data-view="list">
+                <ul class="issues" id="issues"></ul>
+                <div class="init-out" id="init-out" hidden>
+                  <div class="code" data-editor="init-out" data-name=".env.example" data-syntax="env" data-readonly="true"></div>
+                  <div class="init-legend small muted">
+                    <span><i class="lg-dot lg-removed"></i>value removed</span>
+                    <span><i class="lg-dot lg-kept"></i>kept as a safe default</span>
+                  </div>
+                  <div class="init-actions">
+                    <button class="btn sm liquid" type="button" id="init-copy">Copy</button>
+                    <button class="btn sm primary" type="button" id="init-download">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>
+                      Download .env.example
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <pre class="result-view terminal-out" data-view="term" id="term-out" hidden></pre>
+              <pre class="result-view json-out" data-view="json" id="json-out" hidden></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ how it works -->
+    <section class="section wrap" id="how" aria-labelledby="how-title">
+      <div class="section-head">
+        <p class="eyebrow">How it works</p>
+        <h2 class="title" id="how-title">Three commands. Set up once, protected on every commit.</h2>
+      </div>
+      <ol class="steps">
+        <li class="step glass" data-reveal="0">
+          <span class="step-num">1</span>
+          <code class="step-cmd">envkeeper init</code>
+          <h3>Describe your settings</h3>
+          <p>Writes <code>.env.example</code> from your <code>.env</code>: same keys, order and comments, without the secrets.</p>
+        </li>
+        <li class="step glass" data-reveal="1">
+          <span class="step-num">2</span>
+          <code class="step-cmd">envkeeper check</code>
+          <h3>Stay in sync</h3>
+          <p>Shows keys that are missing, required but empty, undocumented or defined twice, and lines that won't parse.</p>
+        </li>
+        <li class="step glass" data-reveal="2">
+          <span class="step-num">3</span>
+          <code class="step-cmd">envkeeper hook install</code>
+          <h3>Guard every commit</h3>
+          <p>Scans exactly what you're about to commit. If it holds a secret or a <code>.env</code> file, the commit stops.</p>
+        </li>
+      </ol>
+    </section>
+
+    <!-- ============================================================ features -->
+    <section class="section wrap" aria-labelledby="features-title">
+      <div class="section-head">
+        <p class="eyebrow">Why envkeeper</p>
+        <h2 class="title" id="features-title">Small tool. Fewer bad days.</h2>
+      </div>
+      <div class="grid-auto features">
+        <article class="glass feature" data-tilt="4" data-reveal="0">
+          <span class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.2 1.2L7 5M3.5 12l1.2 1.2L7 11M3.5 18l1.2 1.2L7 17"/></svg></span>
+          <h3>Catches drift</h3>
+          <p>Missing keys, empty required values, undocumented or duplicate keys, unclosed quotes and broken lines.</p>
+        </article>
+        <article class="glass feature" data-tilt="4" data-reveal="1">
+          <span class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.8-4.8M8 10.5h5M10.5 8v5"/></svg></span>
+          <h3>Finds <span data-rule-count>19</span> kinds of secrets</h3>
+          <p>AWS, GitHub, Stripe, OpenAI, Slack, private keys, tokens, passwords inside URLs, and hard-coded secrets found by their name.</p>
+        </article>
+        <article class="glass feature" data-tilt="4" data-reveal="2">
+          <span class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M3 12h5.8M15.2 12H21"/></svg></span>
+          <h3>Stops leaks at commit time</h3>
+          <p>The pre-commit hook scans the staged version of each file and blocks <code>.env</code> files from being committed.</p>
+        </article>
+        <article class="glass feature" data-tilt="4" data-reveal="0">
+          <span class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A9.6 9.6 0 0 1 12 5c5 0 8.5 4.5 9.5 7-.4 1-1.2 2.3-2.3 3.5M6.6 6.6C4.6 8 3.2 10 2.5 12c1 2.5 4.5 7 9.5 7 1.9 0 3.6-.6 5-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg></span>
+          <h3>Never prints a full secret</h3>
+          <p>Matches are cut to their first few characters, like <code>ghp_…</code>, so logs and screenshots stay safe.</p>
+        </article>
+        <article class="glass feature" data-tilt="4" data-reveal="1">
+          <span class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9l3 3-3 3M12.5 15H17"/></svg></span>
+          <h3>Made for CI</h3>
+          <p><code>--json</code> output on every command, clear exit codes (0, 1, 2) and plain text with <code>NO_COLOR</code>.</p>
+        </article>
+        <article class="glass feature" data-tilt="4" data-reveal="2">
+          <span class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg></span>
+          <h3>Zero dependencies</h3>
+          <p>A small Node.js package, or one standalone program for Windows, macOS and Linux. Nothing else to install.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============================================================ video -->
+    <section class="section wrap" id="video" aria-labelledby="video-title">
+      <div class="section-head">
+        <p class="eyebrow">Watch</p>
+        <h2 class="title" id="video-title">See it in 36 seconds.</h2>
+      </div>
+      <div class="glass video-card" data-reveal="0">
+        <video controls playsinline preload="none" poster="media/explainer-poster.jpg" aria-label="Explainer video, captions only, no sound">
+          <source src="media/explainer.mp4" type="video/mp4">
+          Your browser can't play this video. <a href="media/explainer.mp4">Download it</a> instead.
+        </video>
+      </div>
+    </section>
+
+    <!-- ============================================================ rules -->
+    <section class="section wrap" id="rules" aria-labelledby="rules-title">
+      <div class="section-head rules-head">
+        <div>
+          <p class="eyebrow">Detection rules</p>
+          <h2 class="title" id="rules-title">What <code>scan</code> looks for.</h2>
+          <p class="lead">Each rule finds one kind of credential. Placeholders like <code>changeme</code>, <code>${API_KEY}</code> and local database defaults are left alone, so the noise stays low.</p>
+        </div>
+        <label class="rules-search">
+          <span class="visually-hidden">Filter rules</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>
+          <input type="search" id="rules-filter" placeholder="Filter rules" autocomplete="off" spellcheck="false">
+        </label>
+      </div>
+      <ul class="rules" id="rules-list"></ul>
+      <p class="rules-empty muted" id="rules-empty" hidden>No rule matches that.</p>
+      <p class="small subtle rules-foot">A false positive? Add <code>envkeeper:allow</code> in a comment on that line, or list the file in <code>.envkeeperignore</code>.</p>
+    </section>
+
+    <!-- ============================================================ CI and hooks -->
+    <section class="section wrap" id="ci" aria-labelledby="ci-title">
+      <div class="section-head">
+        <p class="eyebrow">CI and hooks</p>
+        <h2 class="title" id="ci-title">Drop it into the tools you already use.</h2>
+      </div>
+      <div class="snippets glass" data-reveal="0">
+        <div class="snippets-bar">
+          <div class="segmented liquid" role="tablist" aria-label="Integration" id="snippet-tabs">
+            <button type="button" role="tab" aria-selected="true" data-value="actions"><span class="long">GitHub </span>Actions</button>
+            <button type="button" role="tab" aria-selected="false" data-value="hook">Git hook</button>
+            <button type="button" role="tab" aria-selected="false" data-value="husky">Husky</button>
+            <button type="button" role="tab" aria-selected="false" data-value="lefthook">lefthook</button>
+          </div>
+          <button class="btn icon sm liquid copy-btn" type="button" data-copy="#snippet-code" aria-label="Copy snippet">
+            <svg class="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M15 9V6.5A2.5 2.5 0 0 0 12.5 4h-6A2.5 2.5 0 0 0 4 6.5v6A2.5 2.5 0 0 0 6.5 15H9"/></svg>
+            <svg class="i-done" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+          </button>
+        </div>
+        <p class="snippet-file mono small" id="snippet-file">.github/workflows/envkeeper.yml</p>
+        <pre class="snippet"><code id="snippet-code"></code></pre>
+      </div>
+    </section>
+
+    <!-- ============================================================ download -->
+    <section class="section wrap" id="download" aria-labelledby="dl-title">
+      <div class="section-head">
+        <p class="eyebrow">Download</p>
+        <h2 class="title" id="dl-title">No Node.js? Get a standalone program.</h2>
+        <p class="lead">One file, no installer. Put it somewhere on your <code>PATH</code> and run <code>envkeeper --help</code>.</p>
+      </div>
+      <div class="downloads" id="downloads">
+        <a class="glass dl" data-os="windows-x64" href="https://github.com/hanish-tolana/envkeeper/releases/latest/download/envkeeper-windows-x64.exe" data-tilt="3" data-reveal="0">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2.5"/><path d="M8 20h8M12 16v4"/></svg>
+          <span class="dl-os">Windows</span>
+          <span class="dl-arch small muted">64-bit</span>
+          <span class="dl-file mono small">envkeeper-windows-x64.exe</span>
+          <span class="chip accent dl-rec" hidden>For this device</span>
+        </a>
+        <a class="glass dl" data-os="macos-arm64" href="https://github.com/hanish-tolana/envkeeper/releases/latest/download/envkeeper-macos-arm64" data-tilt="3" data-reveal="1">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="11" rx="2"/><path d="M2 19h20"/></svg>
+          <span class="dl-os">macOS</span>
+          <span class="dl-arch small muted">Apple silicon (M1 and later)</span>
+          <span class="dl-file mono small">envkeeper-macos-arm64</span>
+          <span class="chip accent dl-rec" hidden>For this device</span>
+        </a>
+        <a class="glass dl" data-os="macos-x64" href="https://github.com/hanish-tolana/envkeeper/releases/latest/download/envkeeper-macos-x64" data-tilt="3" data-reveal="2">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="11" rx="2"/><path d="M2 19h20"/></svg>
+          <span class="dl-os">macOS</span>
+          <span class="dl-arch small muted">Intel</span>
+          <span class="dl-file mono small">envkeeper-macos-x64</span>
+          <span class="chip accent dl-rec" hidden>For this device</span>
+        </a>
+        <a class="glass dl" data-os="linux-x64" href="https://github.com/hanish-tolana/envkeeper/releases/latest/download/envkeeper-linux-x64" data-tilt="3" data-reveal="3">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9l3 3-3 3M12.5 15H17"/></svg>
+          <span class="dl-os">Linux</span>
+          <span class="dl-arch small muted">x64</span>
+          <span class="dl-file mono small">envkeeper-linux-x64</span>
+          <span class="chip accent dl-rec" hidden>For this device</span>
+        </a>
+        <a class="glass dl" data-os="linux-arm64" href="https://github.com/hanish-tolana/envkeeper/releases/latest/download/envkeeper-linux-arm64" data-tilt="3" data-reveal="4">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9l3 3-3 3M12.5 15H17"/></svg>
+          <span class="dl-os">Linux</span>
+          <span class="dl-arch small muted">ARM64</span>
+          <span class="dl-file mono small">envkeeper-linux-arm64</span>
+          <span class="chip accent dl-rec" hidden>For this device</span>
+        </a>
+      </div>
+      <p class="small subtle dl-foot">Every <a href="https://github.com/hanish-tolana/envkeeper/releases/latest">release</a> includes <code>SHA256SUMS.txt</code>, so you can check that a download is intact. With Node.js 18 or newer you can skip the download and use <code>npx</code>.</p>
+    </section>
+
+    <!-- ============================================================ FAQ -->
+    <section class="section wrap" id="faq" aria-labelledby="faq-title">
+      <div class="section-head">
+        <p class="eyebrow">FAQ</p>
+        <h2 class="title" id="faq-title">Questions</h2>
+      </div>
+      <div class="faq">
+        <details class="glass">
+          <summary>Does envkeeper send my files anywhere?</summary>
+          <p>No. It only reads files on your machine and never connects to the internet. This page works the same way: the playground runs in your browser and nothing you paste leaves it.</p>
+        </details>
+        <details class="glass">
+          <summary>It flagged something that isn't a secret. What now?</summary>
+          <p>Add <code>envkeeper:allow</code> in a comment on that line, or list the file in <code>.envkeeperignore</code> (same patterns as <code>.gitignore</code>). Obvious placeholders such as <code>changeme</code>, <code>your-key-here</code> or <code>${TOKEN}</code> are never reported.</p>
+        </details>
+        <details class="glass">
+          <summary>How do I mark a key as required?</summary>
+          <p>In <code>.env.example</code>, put <code># required</code> on the line above the key or at the end of its line. <code>envkeeper check</code> then reports an error when that key is empty in <code>.env</code>.</p>
+        </details>
+        <details class="glass">
+          <summary>Is it on the npm registry?</summary>
+          <p>Not yet. Run it straight from GitHub with <code>npx github:hanish-tolana/envkeeper</code>, install it with <code>npm install --global github:hanish-tolana/envkeeper</code>, or download a standalone program.</p>
+        </details>
+        <details class="glass">
+          <summary>Windows or macOS warns me when I open the program.</summary>
+          <p>The programs aren't code-signed yet. On Windows, click <em>More info</em> and then <em>Run anyway</em>. On macOS, run <code>xattr -d com.apple.quarantine</code> followed by the path to the file, once.</p>
+        </details>
+        <details class="glass">
+          <summary>I already use Husky or another hook manager.</summary>
+          <p>That works. Call <code>envkeeper scan --staged</code> from its pre-commit step. If you run <code>hook install</code> and a pre-commit hook already exists, envkeeper leaves it alone and shows the line to add.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer glass wrap">
+    <a class="brand" href="#top">
+      <img src="icons/icon-192.png" alt="" width="32" height="32">
+      <span>envkeeper</span>
+    </a>
+    <p class="footer-note">Free and open source under the MIT license. No tracking on this page.</p>
+    <nav class="footer-links" aria-label="Project links">
+      <a href="https://github.com/hanish-tolana/envkeeper">Source code</a>
+      <a href="https://github.com/hanish-tolana/envkeeper/releases/latest">Releases</a>
+      <a href="https://github.com/hanish-tolana/envkeeper/issues">Report a problem</a>
+    </nav>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,3 @@
+# Keep LF line endings so the CLI's shebang works on macOS and Linux.
+* text=auto eol=lf
+*.png binary
