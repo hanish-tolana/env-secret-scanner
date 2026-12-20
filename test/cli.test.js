@@ -48,6 +48,12 @@ describe('basics', () => {
     assert.equal(r.code, 2);
     r = runCli(['init', '--force=yes']);
     assert.equal(r.code, 2);
+    // an empty value, e.g. from an unset variable, must not fall back to .env
+    for (const args of [['check', '--env='], ['check', '--env', ''], ['init', '--out=']]) {
+      r = runCli(args);
+      assert.equal(r.code, 2, args.join(' '));
+      assert.match(r.stderr, /needs a value/);
+    }
   });
 
   test('parseArgs supports --name=value and values before the command', () => {

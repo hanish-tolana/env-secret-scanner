@@ -59,7 +59,7 @@ export function makeExample(text, options = {}) {
       // and not even that when the "key" is not a name (e.g. a line of a pasted private key).
       const badKey = parsed.errors.some((err) => err.line === item.line && err.code === 'invalid-key');
       const m = /^(\s*(?:export\s+)?[^\s=#]+\s*=)/.exec(item.raw);
-      if (m && !badKey) out.push(m[1]);
+      if (m && !badKey && !item.keyMaterial) out.push(m[1]);
       continue;
     }
     const e = item.entry;

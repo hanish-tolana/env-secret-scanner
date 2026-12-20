@@ -1,7 +1,7 @@
 // Find secrets in a piece of text. Pure JavaScript with no Node.js imports, so the same
 // code runs in the CLI and in the browser playground on the website.
 
-import { ALLOW_MARK, GENERIC_RULE, RULES, isPlaceholder, isSecretName, looksRandom, redact } from './rules.js';
+import { ALLOW_MARK, GENERIC_RULE, RULES, isPlaceholder, isProse, isSecretName, looksRandom, redact } from './rules.js';
 
 const basename = (p) => String(p).split(/[\\/]/).pop();
 const extname = (p) => {
@@ -15,7 +15,7 @@ const CODE_EXTENSIONS = new Set([
   '.js', '.mjs', '.cjs', '.jsx', '.ts', '.mts', '.cts', '.tsx', '.vue', '.svelte', '.py', '.rb',
   '.go', '.java', '.kt', '.kts', '.scala', '.cs', '.fs', '.php', '.rs', '.swift', '.c', '.h',
   '.cc', '.cpp', '.hpp', '.m', '.mm', '.dart', '.lua', '.r', '.jl', '.ex', '.exs', '.erl',
-  '.clj', '.groovy', '.pl', '.pm',
+  '.clj', '.groovy', '.pl', '.pm', '.pyi', '.ps1', '.psm1', '.tf', '.tfvars', '.hcl', '.graphql', '.gql',
 ]);
 
 export function isCodeFile(filePath) {
@@ -38,9 +38,8 @@ const COMPILED_RULES = RULES.map((rule) => ({
   re: new RegExp(rule.re.source, rule.re.flags.includes('d') ? rule.re.flags : rule.re.flags + 'd'),
 }));
 
-function overlaps(spans, start, end) {
-  return spans.some(([s, e]) => start < e && end > s);
-}
+// Template values such as ghp_xxxxxxxx… or AWS's documented AKIA…EXAMPLE key, not real secrets.
+const isTemplateToken = (s) => /(.)\1{7}/.test(s) || s.includes('EXAMPLE');
 
 /**
  * Scan text for secrets.
@@ -57,9 +56,15 @@ export function scanText(text, options = {}) {
   for (let index = 0; index < lines.length; index++) {
     const line = lines[index];
     if (!line || line.includes(ALLOW_MARK)) continue;
-    const spans = [];
+    // Characters already reported on this line. A flag per character instead of a list of spans:
+    // checking a list made a long minified line with thousands of matches take minutes.
+    let covered = null;
+    const overlaps = (start, end) => {
+      if (covered) for (let k = start; k < end; k++) if (covered[k]) return true;
+      return false;
+    };
     const add = (rule, secret, start, preview) => {
-      spans.push([start, start + secret.length]);
+      (covered ??= new Uint8Array(line.length)).fill(1, start, start + secret.length);
       findings.push({
         rule: rule.id,
         description: rule.name,
@@ -82,7 +87,9 @@ export function scanText(text, options = {}) {
         const secret = m[group];
         const start = m.indices[group][0];
         if (rule.validate && !rule.validate(secret, { lines, index, match: m })) continue;
-        if (overlaps(spans, start, start + secret.length)) continue;
+        // (Key material is full of runs like AAAAAAAA, so the template check skips private keys.)
+        if (rule.id !== 'private-key' && isTemplateToken(secret)) continue;
+        if (overlaps(start, start + secret.length)) continue;
         add(rule, secret, start, rule.preview ? rule.preview(secret) : undefined);
       }
     }
@@ -95,9 +102,9 @@ export function scanText(text, options = {}) {
       const value = a[valueGroup];
       if (valueGroup === 6 && codeFile) continue;
       if (!isSecretName(a[1])) continue;
-      if (isPlaceholder(value) || !looksRandom(value)) continue;
+      if (isPlaceholder(value) || isProse(value) || !looksRandom(value)) continue;
       const start = a.indices[valueGroup][0];
-      if (overlaps(spans, start, start + value.length)) continue;
+      if (overlaps(start, start + value.length)) continue;
       add(GENERIC_RULE, value, start);
     }
   }

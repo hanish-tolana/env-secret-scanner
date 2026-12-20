@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, test } from 'node:test';
 import { isPrivateEnvFile, makeIgnore, MAX_FILE_BYTES, scanProject } from '../src/scan.js';
-import { fake, git, gitRepo, tmpdir, write } from './helpers.js';
+import { canSymlink, fake, git, gitRepo, tmpdir, write } from './helpers.js';
 
 const rules = (result) => result.findings.map((f) => `${f.path}:${f.rule}`).sort();
 const codes = (result) => result.problems.map((p) => `${p.path}:${p.code}`).sort();
@@ -64,6 +64,19 @@ describe('scanning a folder that is not a git repository', () => {
     assert.deepEqual(result.skipped, [{ path: 'big.txt', reason: 'larger than 1 MB' }]);
   });
 
+  test('UTF-16 text with a byte order mark is scanned, not skipped as binary', () => {
+    // Windows PowerShell 5 writes UTF-16 LE for `echo TOKEN=... > file`.
+    const dir = tmpdir();
+    const text = `TOKEN=${fake.githubToken()}\r\n`;
+    fs.writeFileSync(path.join(dir, 'le.txt'), Buffer.concat([Buffer.from([0xff, 0xfe]), Buffer.from(text, 'utf16le')]));
+    fs.writeFileSync(path.join(dir, 'be.txt'), Buffer.concat([Buffer.from([0xfe, 0xff]), Buffer.from(text, 'utf16le').swap16()]));
+    fs.writeFileSync(path.join(dir, 'fake-bom.bin'), Buffer.from([0xff, 0xfe, 0, 0, 0, 0, 1, 2]));
+    const result = scanProject({ cwd: dir });
+    assert.deepEqual(rules(result), ['be.txt:github-token', 'le.txt:github-token']);
+    assert.equal(result.findings[0].column, 'TOKEN='.length + 1);
+    assert.deepEqual(result.skipped, [{ path: 'fake-bom.bin', reason: 'binary' }]);
+  });
+
   test('.envkeeperignore and envkeeper:allow suppress findings', () => {
     const dir = tmpdir();
     write(dir, '.envkeeperignore', 'fixtures/\n');
@@ -108,6 +121,35 @@ describe('scanning a git repository', () => {
     const result = scanProject({ cwd: repo });
     assert.deepEqual(result.problems, []);
     assert.deepEqual(result.findings, []);
+  });
+
+  test('symbolic links are not followed out of the project, unless named', { skip: !canSymlink && 'needs symlink rights' }, () => {
+    const outside = tmpdir();
+    write(outside, 'secret.txt', `${fake.npm()}\n`);
+    const repo = gitRepo();
+    write(repo, 'ok.txt', 'fine\n');
+    fs.symlinkSync(path.join(outside, 'secret.txt'), path.join(repo, 'tracked-link.txt'), 'file');
+    git(repo, 'add', '.');
+    // git stores a link as the path it points to, which is what --staged scans
+    let result = scanProject({ cwd: repo, staged: true });
+    assert.deepEqual(result.findings, []);
+    assert.equal(result.filesScanned, 2);
+    git(repo, 'commit', '-q', '-m', 'links');
+    fs.symlinkSync(path.join(outside, 'secret.txt'), path.join(repo, 'untracked-link.txt'), 'file');
+    result = scanProject({ cwd: repo });
+    assert.deepEqual(result.findings, []);
+    assert.equal(result.filesScanned, 1);
+    result = scanProject({ cwd: repo, paths: ['tracked-link.txt'] });
+    assert.deepEqual(rules(result), ['tracked-link.txt:npm-token']);
+  });
+
+  test('a named folder that is a link (or junction) to somewhere else', () => {
+    const outside = tmpdir();
+    write(outside, 'inner.txt', `${fake.npm()}\n`);
+    const repo = gitRepo();
+    fs.symlinkSync(outside, path.join(repo, 'linked'), 'junction'); // no special rights needed
+    const result = scanProject({ cwd: repo, paths: ['linked'] });
+    assert.deepEqual(result.findings.map((f) => f.rule), ['npm-token']);
   });
 
   test('paths are shown relative to the current folder', () => {
@@ -157,5 +199,17 @@ describe('--staged', () => {
 
   test('outside a repository it is a usage error', () => {
     assert.throws(() => scanProject({ cwd: tmpdir(), staged: true }), /git repository/);
+  });
+
+  test('a staged file whose name looks like ":<stage>:<path>" is still scanned', (t) => {
+    // git show :1:x means "stage 1 of x"; the file "1:x" was skipped without a word.
+    const repo = gitRepo();
+    const sha = git(repo, 'hash-object', '-w', write(tmpdir(), 'blob.txt', `${fake.npm()}\n`)).trim();
+    try {
+      git(repo, 'update-index', '--add', '--cacheinfo', `100644,${sha},1:leak.txt`);
+    } catch {
+      return t.skip('this file system does not allow ":" in file names');
+    }
+    assert.deepEqual(rules(scanProject({ cwd: repo, staged: true })), ['1:leak.txt:npm-token']);
   });
 });

@@ -39,6 +39,7 @@ const COMMANDS = {
       '',
       'Silence a false positive with an "envkeeper:allow" comment on that line, or list',
       'paths in .envkeeperignore (gitignore syntax).',
+      'Symbolic links are not followed, unless you name them.',
     ],
     values: [],
     flags: ['staged', 'strict'],
@@ -162,6 +163,8 @@ export function parseArgs(argv) {
           if (!pending.length || pending[0].startsWith('-')) throw new UsageError(`--${name} needs a value`);
           value = pending.shift();
         }
+        // An empty value (--env "$UNSET_VAR") must not quietly fall back to the default file.
+        if (value === '') throw new UsageError(`--${name} needs a value`);
         opts[name] = value;
       } else {
         if (value !== undefined) throw new UsageError(`--${name} does not take a value`);

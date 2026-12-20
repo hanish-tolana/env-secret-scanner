@@ -120,7 +120,17 @@ What it reports:
 
 Errors give exit code 1. Warnings don't, unless you add `--strict`.
 
-envkeeper reads files the way the popular `dotenv` packages do: `export KEY=value`, `#` comments, single quotes (taken literally), double quotes (with `\n`, `\t` and `\"` escapes, and multi-line values), backticks, CRLF line endings and a UTF-8 BOM.
+envkeeper reads files the way the popular `dotenv` packages do: `export KEY=value`, `#` comments, single quotes (taken literally), double quotes (with `\n`, `\t` and `\"` escapes, and multi-line values), backticks, CRLF line endings and a UTF-8 BOM. `=` inside a value is part of the value, and `KEY=` is an empty value.
+
+Where it differs from the `dotenv` npm package, it is stricter on purpose, so that mistakes show up:
+
+- A line without `=` is an error. dotenv skips it silently, and it also accepts `KEY: value`.
+- A quote that is never closed is an error. dotenv takes the rest of the line, quote included, as the value.
+- In `KEY="a" b`, envkeeper reads `a` and warns. dotenv keeps all of `"a" b`, quotes included.
+- In `KEY=abc#def`, both cut the value at `#`, but envkeeper warns, because the `#` is often part of a password.
+- Inside double quotes, dotenv only expands `\n` and `\r`. envkeeper also reads `\t`, `\"` and `\\`. envkeeper never prints values, so in practice this changes nothing.
+- When a key appears twice, both use the last value, and envkeeper warns.
+- A line of a key or certificate pasted without quotes (base64 ending in `=`) is an error, not a key named after part of your secret.
 
 ### `envkeeper scan`
 
@@ -148,7 +158,8 @@ on that line, or list the file in .envkeeperignore.
 - **No paths:** in a git repository, it scans every file git knows about, both tracked files and new files that aren't ignored. Outside a repository, it scans the current folder and skips `node_modules`, `.git` and private `.env` files.
 - **Paths:** it scans those files and folders. A file you name is always scanned, even a `.env` file.
 - **`--staged`:** it scans exactly what will be committed, which is the staged version of each file and not your working copy. Use this in a pre-commit hook. It also stops `.env`, `.env.local` and `.env.*.local` from being committed.
-- Binary files and files larger than 1 MB are skipped.
+- Binary files and files larger than 1 MB are skipped. UTF-16 text files with a byte order mark (what Windows PowerShell writes) are scanned.
+- Symbolic links are not followed, so a link can't make envkeeper read files outside your project. A link you name on the command line is followed.
 
 In a git repository, `scan` also checks your private env files (`.env`, `.env.local`, `.env.*.local`):
 
@@ -237,7 +248,7 @@ With `--json`, the output is a single JSON object (`ok`, `findings`, `problems`,
 
 | Rule id | Finds |
 | --- | --- |
-| `private-key` | `-----BEGIN … PRIVATE KEY-----` blocks (RSA, EC, DSA, OpenSSH, PGP, PKCS#8) |
+| `private-key` | `-----BEGIN … PRIVATE KEY-----` blocks (RSA, EC, DSA, OpenSSH, PGP, PKCS#8), and RSA, EC, Ed25519 and OpenSSH keys pasted without that line |
 | `aws-access-key-id` | AWS access key IDs (`AKIA…`, `ASIA…`) |
 | `aws-secret-access-key` | 40-character AWS secret keys next to an AWS key or the word "aws" |
 | `github-token` | GitHub tokens (`ghp_`, `gho_`, `ghu_`, `ghs_`, `ghr_`) |
@@ -257,7 +268,9 @@ With `--json`, the output is a single JSON object (`ok`, `findings`, `problems`,
 | `connection-string-password` | Passwords inside URLs like `postgres://user:password@host`. Local hosts and default passwords such as `postgres:postgres@localhost` are ignored |
 | `generic-secret` | Random-looking values assigned to secret-sounding names (`password`, `secret`, `token`, `api_key`, `client_secret`, `private_key`, `access_key`, …) |
 
-The generic rule skips placeholders such as `changeme`, `your-key-here`, `xxxx`, `${VAR}`, `{{ var }}` and `<token>`. It also skips low-randomness values and names such as `TOKEN_URL` or `PASSWORD_MIN_LENGTH`. In code files (`.js`, `.py`, `.go` and so on), it only looks at quoted strings, so `password = req.body.password` isn't reported.
+The generic rule skips placeholders such as `changeme`, `your-key-here`, `xxxx`, `${VAR}`, `${VAR:-default}`, `{{ var }}` and `<token>`. It also skips low-randomness values, plain words such as `"New password"` in translation files, and names such as `TOKEN_URL` or `PASSWORD_MIN_LENGTH`. In code files (`.js`, `.py`, `.go`, `.tf`, `.ps1` and so on), it only looks at quoted strings, so `password = req.body.password` isn't reported.
+
+The rules for specific services skip template values with eight or more of the same character in a row, such as `ghp_xxxxxxxx…` in an example file, and the example keys from the AWS documentation (`…EXAMPLE`).
 
 ## False positives
 

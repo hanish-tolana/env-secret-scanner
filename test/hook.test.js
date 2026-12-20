@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, test } from 'node:test';
 import { HOOK_MARKER, hookScript, selfCommand } from '../src/hook.js';
-import { CLI, fake, git, gitRepo, runCli, tmpdir, write } from './helpers.js';
+import { CLI, canSymlink, fake, git, gitRepo, runCli, tmpdir, write } from './helpers.js';
 
 function tryCommit(repo, message) {
   const res = spawnSync(
@@ -110,6 +110,32 @@ describe('hook install / uninstall (end to end with git commit)', () => {
     r = runCli(['hook', 'uninstall'], { cwd: repo });
     assert.match(r.stdout, /previous pre-commit hook was restored/);
     assert.equal(fs.readFileSync(hookFile, 'utf8'), '#!/bin/sh\necho mine\n');
+  });
+
+  test('--force over a hook that is a symbolic link keeps the script it points to', { skip: !canSymlink && 'needs symlink rights' }, () => {
+    const repo = gitRepo();
+    const shared = write(repo, 'scripts/pre-commit', '#!/bin/sh\necho shared\n');
+    const hookFile = path.join(repo, '.git', 'hooks', 'pre-commit');
+    fs.mkdirSync(path.dirname(hookFile), { recursive: true });
+    fs.symlinkSync(shared, hookFile, 'file');
+    assert.equal(runCli(['hook', 'install', '--force'], { cwd: repo }).code, 0);
+    assert.equal(fs.readFileSync(shared, 'utf8'), '#!/bin/sh\necho shared\n'); // was overwritten
+    assert.ok(!fs.lstatSync(hookFile).isSymbolicLink());
+    assert.ok(fs.readFileSync(hookFile, 'utf8').includes(HOOK_MARKER));
+    assert.equal(runCli(['hook', 'uninstall'], { cwd: repo }).code, 0);
+    assert.ok(fs.lstatSync(hookFile).isSymbolicLink()); // the link itself is back
+  });
+
+  test('--force over a hook that is a hard link leaves the other name alone', () => {
+    const repo = gitRepo();
+    const shared = write(repo, 'scripts/pre-commit', '#!/bin/sh\necho shared\n');
+    const hookFile = path.join(repo, '.git', 'hooks', 'pre-commit');
+    fs.mkdirSync(path.dirname(hookFile), { recursive: true });
+    fs.linkSync(shared, hookFile);
+    assert.equal(runCli(['hook', 'install', '--force'], { cwd: repo }).code, 0);
+    assert.equal(fs.readFileSync(shared, 'utf8'), '#!/bin/sh\necho shared\n');
+    assert.equal(runCli(['hook', 'uninstall'], { cwd: repo }).code, 0);
+    assert.equal(fs.readFileSync(hookFile, 'utf8'), '#!/bin/sh\necho shared\n');
   });
 
   test('outside a git repository is a usage error', () => {

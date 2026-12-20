@@ -39,7 +39,8 @@ export function isPlaceholder(value) {
   if (PLACEHOLDER_EXACT.has(lower)) return true;
   if (PLACEHOLDER_WORDS.some((w) => lower.includes(w))) return true;
   if (/^\$\{?[A-Za-z_][A-Za-z0-9_]*\}?$/.test(v)) return true; // $VAR / ${VAR}
-  if (/^\$\{[^}]*\}$/.test(v) || /\$\{\{.*\}\}/.test(v)) return true; // ${...}, ${{ secrets.X }}
+  // ${...}, ${{ secrets.X }}; unquoted, ${VAR:-default} reaches us without its closing brace
+  if (/^\$\{[^}]*\}?$/.test(v) || /\$\{\{.*\}\}/.test(v)) return true;
   if (/^%[A-Za-z_][\w]*%$/.test(v)) return true; // %VAR%
   if (/^\{\{.*\}\}$/.test(v) || /^<[^>]*>$/.test(v) || /^\[[^\]]*\]$/.test(v)) return true;
   if (/^(.)\1+$/.test(v)) return true; // aaaaaaaa, 00000000
@@ -102,6 +103,15 @@ export function looksRandom(value) {
   return entropy(v) >= threshold;
 }
 
+/**
+ * True for plain words such as "New password" or "Mot de passe oublié ?": labels and messages
+ * in translation files, not secrets. Every word is letters only; any digit or symbol rules it out.
+ */
+export function isProse(value) {
+  const words = String(value).trim().split(/\s+/);
+  return words.length >= 2 && words.every((w) => /^[\p{L}'’-]*\p{L}[.,:;!?…]*$|^[.,:;!?…]+$/u.test(w));
+}
+
 // ---- rules ----
 
 const nearby = (ctx, re, distance = 3) => {
@@ -121,8 +131,13 @@ export const RULES = [
   {
     id: 'private-key',
     name: 'Private key',
-    re: /-----BEGIN[ A-Z0-9_-]{0,40}PRIVATE KEY(?: BLOCK)?-----/g,
-    preview: (s) => s, // the header itself is not secret
+    // The PEM header, or a key pasted without it. In base64, a private key starts with fixed bytes
+    // that certificates and public keys never start with: an ASN.1 sequence whose first field is
+    // a version number (PKCS#1, PKCS#8, SEC1), or "openssh-key-v1".
+    re: /-----BEGIN[ A-Z0-9_-]{0,40}PRIVATE KEY(?: BLOCK)?-----|(?<![A-Za-z0-9+/])(?:MI[I-L][A-Za-z0-9+/]{2}[AQgw]IBA(?:AK[BC]|D)|MI[E-H][A-Za-z0-9+/]AgE[AB]|M[A-H][A-Za-z0-9+/]CAQ(?:EE|Aw)|b3BlbnNzaC1rZXktdjE)[A-Za-z0-9+/]{16}/g,
+    // A key body right below its own header is the same key.
+    validate: (s, ctx) => s.startsWith('-') || !/PRIVATE KEY/.test(ctx.lines[ctx.index - 1] || ''),
+    preview: (s) => (s.startsWith('-') ? s : redact(s)), // the header itself is not secret
   },
   {
     id: 'aws-access-key-id',
@@ -136,7 +151,8 @@ export const RULES = [
     re: /(?<![A-Za-z0-9/+])([A-Za-z0-9/+]{40})(?![A-Za-z0-9/+=])/g,
     validate: (s, ctx) =>
       hasUpper(s) && hasLower(s) && hasDigit(s) && entropy(s) >= 4 &&
-      nearby(ctx, /aws|\b(?:AKIA|ASIA)[A-Z0-9]{16}\b/i),
+      // "aws" as a word or name part (AWS_KEY, awsSecret, myAwsKey), not inside "Mawson" or base64
+      nearby(ctx, /(?<![A-Za-z0-9])(?:aws|AWS|Aws)(?![a-z])|[a-z0-9]Aws(?![a-z])|\b(?:AKIA|ASIA)[A-Z0-9]{16}\b/),
   },
   {
     id: 'github-token',

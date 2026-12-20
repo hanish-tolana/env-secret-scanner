@@ -84,6 +84,19 @@ test('malformed lines and invalid keys are errors with line numbers', () => {
   assert.match(errors[1].message, /KEY=value/);
 });
 
+test('lines of a key pasted without quotes are errors that never repeat the line', () => {
+  // Base64 lines that end in "=" padding would parse as KEY= with part of the key as the name.
+  const alone = ['MIIEvQIBADANBgkq', 'hkiG9w0BAQEFAASCBKcw', '=='].join('');
+  const body = ['MIIEvQIBADAN', 'BgkqhkiG9w0BAQEFAASC'].join('');
+  const tail = ['Xz5aG9kI2EN6', 'qLm0='].join(''); // short last line: only counts below other key lines
+  const text = `A=1\n${alone}\nPRIVATE_KEY=-----BEGIN KEY-----\n${body}\n${tail}\nB=2\nUPPER_CASE_NAME_123==\n`;
+  const { entries, errors } = parseEnv(text);
+  assert.deepEqual(entries.map((e) => e.key), ['A', 'PRIVATE_KEY', 'B', 'UPPER_CASE_NAME_123']);
+  assert.deepEqual(errors.map((e) => [e.line, e.code]), [[2, 'malformed-line'], [4, 'malformed-line'], [5, 'malformed-line']]);
+  assert.match(errors[0].message, /key or certificate/);
+  for (const e of errors) assert.ok(!e.message.includes('qLm0') && !e.message.includes('BKcw'), e.message);
+});
+
 test('keys with dots, dashes or a leading digit are warnings', () => {
   const { entries, warnings } = parseEnv('my.key=1\nmy-key=2\n1KEY=3\nOK_KEY=4\n');
   assert.equal(entries.length, 4);

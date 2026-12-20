@@ -59,12 +59,35 @@ export const fake = {
   npm: () => j('np', 'm_', rand(36, ALNUM, 31)),
   jwt: () => j('ey', 'J', rand(20, ALNUM, 32), '.', 'ey', 'J', rand(30, ALNUM, 33), '.', rand(43, ALNUM + '_-', 34)),
   privateKeyHeader: (kind = 'RSA ') => j('-----BEGIN ', kind, 'PRIV', 'ATE KEY-----'),
+  // The first base64 line of a private key without its header: the fixed DER prefix of each kind.
+  privateKeyBody: (kind = 'pkcs8') =>
+    ({
+      pkcs8: j('MIIEvQ', 'IBADANBgkqhkiG9w0BAQEFAASC'),
+      pkcs1: j('MIIEpA', 'IBAAKCAQEA'),
+      ec: j('MHcC', 'AQEEI'),
+      ed25519: j('MC4C', 'AQAwBQYDK2Vw'),
+      openssh: j('b3BlbnNz', 'aC1rZXktdjE', 'AAAAA'),
+    })[kind] + rand(40, ALNUM + '+/', 39),
   password: () => j('Q7v', rand(17, ALNUM + '!@%^&*', 35)),
 };
 
 export function tmpdir(prefix = 'envkeeper-') {
   return fs.mkdtempSync(path.join(os.tmpdir(), prefix));
 }
+
+/** Symbolic links need developer mode or admin rights on Windows; tests that need one skip without. */
+export const canSymlink = (() => {
+  const dir = tmpdir('envkeeper-link-');
+  try {
+    fs.writeFileSync(path.join(dir, 'target'), '');
+    fs.symlinkSync(path.join(dir, 'target'), path.join(dir, 'link'), 'file');
+    return true;
+  } catch {
+    return false;
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+})();
 
 export function write(dir, rel, content) {
   const file = path.join(dir, rel);

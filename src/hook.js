@@ -79,8 +79,10 @@ export function installHook({ cwd, force = false, runtime }) {
   let backup = null;
   let replaced = false;
 
-  if (fs.existsSync(file)) {
-    const current = fs.readFileSync(file, 'utf8');
+  // lstat, not exists: a hook can be a symbolic link (also a broken one) to a script elsewhere.
+  const existing = fs.lstatSync(file, { throwIfNoEntry: false });
+  if (existing) {
+    const current = existing.isFile() ? fs.readFileSync(file, 'utf8') : '';
     if (current.includes(HOOK_MARKER)) {
       replaced = true; // ours: refresh it
     } else if (!force) {
@@ -93,8 +95,10 @@ export function installHook({ cwd, force = false, runtime }) {
       err.command = `${command} scan --staged`;
       throw err;
     } else {
+      // Move the old hook aside as it is. Copying it and then writing over `file` would write
+      // through a symbolic link and overwrite the script it points to.
       backup = file + BACKUP_SUFFIX;
-      fs.copyFileSync(file, backup);
+      fs.renameSync(file, backup);
       replaced = true;
     }
   }

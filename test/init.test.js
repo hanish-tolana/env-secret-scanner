@@ -102,6 +102,19 @@ test('a line of a pasted private key is not copied as a key name', () => {
   assert.match(text, /^PORT=$/m);
 });
 
+test('a line of a pasted key made only of letters and digits is not copied either', () => {
+  // Without "+" or "/", the part before the "=" padding looks like a valid variable name.
+  const short = ['Xz5aG9kI', '2qLm0='].join(''); // a short last line below the other key lines
+  const full = ['Ab1cDEfGhIj0123', 'KLmnOPq9rS=='].join(''); // a longer line on its own
+  const src = `PRIVATE_KEY=${fake.privateKeyHeader('')}\nMIIEvQIBADANBgkqhkiG\n${short}\nPORT=1\n${full}\n`;
+  for (const keepDefaults of [false, true]) {
+    const { text, keys } = makeExample(src, { keepDefaults });
+    assert.ok(!text.includes(full.slice(0, 8)) && !text.includes(short.slice(0, 8)), text);
+    assert.equal(text, 'PRIVATE_KEY=\nPORT=\n'.replace('PORT=', keepDefaults ? 'PORT=1' : 'PORT='));
+    assert.equal(keys, 2);
+  }
+});
+
 test('keeps CRLF line endings', () => {
   assert.equal(makeExample('A=1\r\n# c\r\nB=2\r\n').text, 'A=\r\n# c\r\nB=\r\n');
 });

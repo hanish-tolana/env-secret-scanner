@@ -116,6 +116,18 @@ function isBinary(buf) {
   return false;
 }
 
+/**
+ * The text of a file, or null for a binary file. UTF-16 with a byte order mark is text too:
+ * Windows PowerShell writes it (`echo TOKEN=… > config.txt`), and its zero bytes look binary.
+ */
+export function decodeText(buf) {
+  let text = null;
+  if (buf[0] === 0xff && buf[1] === 0xfe) text = buf.subarray(2).toString('utf16le');
+  else if (buf[0] === 0xfe && buf[1] === 0xff) text = Buffer.from(buf.subarray(2, buf.length - (buf.length % 2))).swap16().toString('utf16le');
+  else return isBinary(buf) ? null : buf.toString('utf8');
+  return text.includes('\0') ? null : text;
+}
+
 function walk(dir, out) {
   let entries;
   try {
@@ -157,12 +169,13 @@ export function scanProject(options = {}) {
       result.skipped.push({ path: display(abs), reason: 'larger than 1 MB' });
       return;
     }
-    if (isBinary(buf)) {
+    const text = decodeText(buf);
+    if (text === null) {
       result.skipped.push({ path: display(abs), reason: 'binary' });
       return;
     }
     result.filesScanned++;
-    result.findings.push(...scanText(buf.toString('utf8'), { path: display(abs) }));
+    result.findings.push(...scanText(text, { path: display(abs) }));
   };
 
   if (options.staged) {
@@ -181,17 +194,19 @@ export function scanProject(options = {}) {
           message: 'is staged for commit; unstage it with: git restore --staged ' + JSON.stringify(file),
         });
       }
+      // ":0:" names stage 0 explicitly; with just ":", a file called "1:x" would mean stage 1 of "x".
+      const blob = ':0:' + file;
       let size = 0;
       try {
-        size = Number(git(['cat-file', '-s', ':' + file], root).trim());
+        size = Number(git(['cat-file', '-s', blob], root).trim());
       } catch {
-        continue;
+        continue; // e.g. a submodule
       }
       if (size > MAX_FILE_BYTES) {
         result.skipped.push({ path: display(abs), reason: 'larger than 1 MB' });
         continue;
       }
-      const buf = git(['show', ':' + file], root, { encoding: 'buffer' });
+      const buf = git(['cat-file', 'blob', blob], root, { encoding: 'buffer' });
       scanBuffer(abs, buf);
     }
     return finish(result);
@@ -199,12 +214,13 @@ export function scanProject(options = {}) {
 
   // Which files?
   let files = [];
+  const named = new Set(); // files named on the command line: followed even when they are links
   if (!paths.length) {
     files = root ? splitZ(git(['ls-files', '-z', '-co', '--exclude-standard'], root)).map((f) => path.resolve(root, f)) : [];
     if (!root) walk(cwd, files);
   } else {
     for (const p of paths) {
-      const abs = path.resolve(cwd, p);
+      let abs = path.resolve(cwd, p);
       let stat;
       try {
         stat = fs.statSync(abs);
@@ -213,7 +229,9 @@ export function scanProject(options = {}) {
       }
       if (stat.isFile()) {
         files.push(abs);
+        named.add(abs);
       } else if (stat.isDirectory()) {
+        abs = realpath(abs); // git works in the real folder, which may be elsewhere for a link
         if (root && (abs === root || abs.startsWith(root + path.sep))) {
           files.push(...splitZ(git(['ls-files', '-z', '-co', '--exclude-standard', '--', '.'], abs)).map((f) => path.resolve(abs, f)));
         } else {
@@ -226,7 +244,9 @@ export function scanProject(options = {}) {
   for (const abs of [...new Set(files)]) {
     let stat;
     try {
-      stat = fs.statSync(abs);
+      // Never follow a symbolic link that git or the folder walk found: git stores the link, not
+      // the file it points to, and the target may be anywhere on the machine, outside the project.
+      stat = named.has(abs) ? fs.statSync(abs) : fs.lstatSync(abs);
     } catch {
       continue; // deleted but still in the index
     }

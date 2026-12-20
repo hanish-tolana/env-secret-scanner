@@ -28,7 +28,7 @@ jobs:
           node-version: ${{ matrix.node }}
 
       - name: Run tests
-        run: node --test test/*.test.js
+        run: npm test
 
       - name: Scan this repository with envkeeper
         run: node bin/envkeeper.js scan

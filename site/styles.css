@@ -53,6 +53,12 @@ code {
   white-space: nowrap;
 }
 
+/* The install commands in the FAQ are wider than a phone: let them wrap instead of widening the page. */
+.faq code {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
 .skip-link {
   position: absolute;
   left: 12px;
@@ -1647,5 +1653,20 @@ code {
   .steps::before,
   .t-caret {
     animation: none;
+  }
+}
+
+/* ------------------------------------------------------------------ forced colours */
+
+/* Contrast themes replace backgrounds, which is all that marks the open file. */
+@media (forced-colors: active) {
+  .file-tab {
+    border: 1px solid ButtonText;
+  }
+
+  .file-tab[aria-selected="true"] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
   }
 }

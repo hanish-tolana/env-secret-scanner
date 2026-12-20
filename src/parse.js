@@ -8,6 +8,17 @@ const ASSIGNMENT = /^(\s*(?:export\s+)?)([^\s=#]+)(\s*)=(.*)$/;
 const QUOTE_NAMES = { '"': 'double', "'": 'single', '`': 'backtick' };
 const DOUBLE_QUOTE_ESCAPES = { n: '\n', r: '\r', t: '\t', '"': '"', '\\': '\\' };
 
+/**
+ * True for a line of a pasted key or certificate: base64 that ends in "=" padding. It would parse
+ * as `KEY=`, but its "name" is part of a secret, so it must never be shown or copied as a key.
+ * On its own it must look random; right below other lines of the same paste, any base64 counts.
+ */
+function isKeyMaterial(trimmed, afterKeyLine) {
+  if (afterKeyLine) return /^[A-Za-z0-9+/]+={1,2}$/.test(trimmed);
+  return /^[A-Za-z0-9+/]{20,}={1,2}$/.test(trimmed) && /[a-z]/.test(trimmed) && /[0-9]/.test(trimmed) &&
+    /[A-Z]{2}|[+/]/.test(trimmed);
+}
+
 /** True when a comment marks the next key (or its own line) as required. */
 export function isRequiredMarker(text) {
   if (!text) return false;
@@ -19,7 +30,8 @@ export function isRequiredMarker(text) {
  * @returns {{
  *   entries: Array<{key:string,value:string,line:number,endLine:number,quote:string|null,
  *                   exported:boolean,comment:string|null,required:boolean,assignPrefix:string}>,
- *   items: Array<{type:'blank'|'comment'|'entry'|'invalid',line:number,endLine:number,raw:string,entry?:object}>,
+ *   items: Array<{type:'blank'|'comment'|'entry'|'invalid',line:number,endLine:number,raw:string,entry?:object,
+ *                 keyMaterial?:boolean}>,
  *   errors: Array<{line:number,code:string,message:string,key?:string}>,
  *   warnings: Array<{line:number,code:string,message:string,key?:string}>,
  *   eol: string, trailingNewline: boolean }}
@@ -37,12 +49,15 @@ export function parseEnv(input) {
   const errors = [];
   const warnings = [];
   let commentBlock = []; // comment lines directly above the current line
+  let afterKeyLine = false; // the line above was part of a key or certificate pasted without quotes
 
   let i = 0;
   while (i < lines.length) {
     const lineNo = i + 1;
     const line = lines[i];
     const trimmed = line.trim();
+    const keyMaterial = isKeyMaterial(trimmed, afterKeyLine);
+    afterKeyLine = false;
 
     if (trimmed === '') {
       items.push({ type: 'blank', line: lineNo, endLine: lineNo, raw: line });
@@ -59,13 +74,16 @@ export function parseEnv(input) {
       continue;
     }
 
-    const m = ASSIGNMENT.exec(line);
+    const m = keyMaterial ? null : ASSIGNMENT.exec(line);
     if (!m) {
-      const hint = /^\s*(?:export\s+)?[A-Za-z_][\w.-]*\s*:/.test(line)
-        ? ' (use KEY=value, not KEY: value)'
-        : '';
+      const hint = keyMaterial
+        ? ' (this looks like a line of a key or certificate: put a multi-line value in double quotes)'
+        : /^\s*(?:export\s+)?[A-Za-z_][\w.-]*\s*:/.test(line)
+          ? ' (use KEY=value, not KEY: value)'
+          : '';
       errors.push({ line: lineNo, code: 'malformed-line', message: `expected KEY=value${hint}` });
-      items.push({ type: 'invalid', line: lineNo, endLine: lineNo, raw: line });
+      items.push({ type: 'invalid', line: lineNo, endLine: lineNo, raw: line, keyMaterial });
+      afterKeyLine = keyMaterial || /^[A-Za-z0-9+/]{16,}$/.test(trimmed) || trimmed.startsWith('-----BEGIN');
       commentBlock = [];
       i++;
       continue;
@@ -163,6 +181,7 @@ export function parseEnv(input) {
       raw: lines.slice(i, endIndex + 1).join('\n'),
       entry,
     });
+    afterKeyLine = !quote && value.startsWith('-----BEGIN'); // KEY=-----BEGIN … without quotes
     commentBlock = [];
     i = endIndex + 1;
   }

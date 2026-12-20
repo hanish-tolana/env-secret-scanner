@@ -8,9 +8,18 @@ const rulesIn = (text, path = 'config.txt') => scanText(text, { path }).map((f) 
 
 // [rule id, positive lines, negative lines]
 const CASES = [
-  ['private-key', [fake.privateKeyHeader(), fake.privateKeyHeader('OPENSSH '), fake.privateKeyHeader('')], [
+  ['private-key', [
+    fake.privateKeyHeader(), fake.privateKeyHeader('OPENSSH '), fake.privateKeyHeader(''),
+    // a key pasted without its header
+    ...['pkcs8', 'pkcs1', 'ec', 'ed25519', 'openssh'].map((kind) => `KEY="${fake.privateKeyBody(kind)}"`),
+    fake.privateKeyBody('pkcs8'),
+  ], [
     '-----BEGIN PUBLIC KEY-----',
     '-----BEGIN CERTIFICATE-----',
+    // the first lines of a public key and of a certificate
+    'MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAu1SU1LfVLPHCozMxH2Mo',
+    'MIIDdzCCAl+gAwIBAgIEAgAAuTANBgkqhkiG9w0BAQUFADBaMQswCQYDVQQGEwJJ',
+    'MCowBQYDK2VwAyEAGb9ECWmEzf6FQbrBZ9w7lshQhqowtrbLDFw4rXAxZuE=',
   ]],
   ['aws-access-key-id', [`id = ${fake.awsKeyId()}`], ['AKIA_NOT_A_KEY', 'AKIAshort123']],
   ['aws-secret-access-key', [
@@ -25,6 +34,8 @@ const CASES = [
     `aws_commit = ${rand(40, '0123456789abcdef', 3)}`,
     // a random 40-char string with nothing AWS-related nearby
     `checksum = ${fake.awsSecret()}`,
+    // "aws" inside another word is not AWS
+    `Antarctica/Mawson,sha256=${fake.awsSecret()}`,
   ]],
   ['github-token', [fake.githubToken('p'), fake.githubToken('o'), fake.githubToken('s'), `"token": "${fake.githubToken('u')}"`], [
     'ghp_short',
@@ -130,6 +141,49 @@ describe('generic secret rule', () => {
   test('a specific rule wins over the generic one on the same value', () => {
     assert.deepEqual(rulesIn(`GITHUB_TOKEN=${fake.githubToken()}`), ['github-token']);
   });
+
+  test('${VAR:-default} is a reference, also unquoted (docker compose, .env.example)', () => {
+    assert.deepEqual(rulesIn('      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}', 'docker-compose.yml'), []);
+    assert.deepEqual(rulesIn('DB_PASSWORD=${DB_PASSWORD:?set it}', '.env.example'), []);
+  });
+
+  test('labels and messages in translation files are not secrets', () => {
+    for (const line of [
+      '"newPassword": "New password",',
+      '"password": "Mot de passe oublié ?",',
+      '"invalidToken": "This link has expired. Request a new one.",',
+      '  password: "Contraseña incorrecta. Inténtalo de nuevo."',
+    ]) {
+      assert.deepEqual(rulesIn(line, 'locales/messages.json'), [], line);
+    }
+    // a passphrase with digits or symbols is still reported
+    const phrase = ['correct Horse', 'battery Staple 42!'].join(' ');
+    assert.deepEqual(rulesIn(`DB_PASSWORD="${phrase}"`), ['generic-secret']);
+  });
+
+  test('unquoted values are code in Terraform, PowerShell, GraphQL and Python stubs', () => {
+    assert.deepEqual(rulesIn('  password = random_password.db.result', 'main.tf'), []);
+    assert.deepEqual(rulesIn('$password = ConvertTo-SecureString $env:PW -AsPlainText', 'deploy.ps1'), []);
+    assert.deepEqual(rulesIn('type User { token: AuthToken }', 'schema.graphql'), []);
+    assert.deepEqual(rulesIn('    private_key: x25519.X25519PrivateKey', 'hpke.pyi'), []);
+    // quoted literals in those files are still checked
+    assert.deepEqual(rulesIn(`  password = "${fake.password()}"`, 'main.tf'), ['generic-secret']);
+  });
+});
+
+describe('templates in example files', () => {
+  test('tokens made of a repeated character, and AWS documentation keys, are placeholders', () => {
+    const x = (n) => 'x'.repeat(n);
+    for (const line of [
+      `GITHUB_TOKEN=${['gh', 'p_'].join('')}${x(36)}`,
+      `STRIPE_SECRET_KEY=${['sk', '_live_'].join('')}${x(24)}`,
+      `AWS_ACCESS_KEY_ID=${['AK', 'IA'].join('')}${'X'.repeat(16)}`,
+      `AWS_ACCESS_KEY_ID=${['AKIA', 'IOSFODNN7', 'EXAMPLE'].join('')}`,
+      `SLACK_WEBHOOK=https://hooks.${'slack.com/services/T00000000/B00000000/'}${'X'.repeat(24)}`,
+    ]) {
+      assert.deepEqual(rulesIn(line, '.env.example'), [], line);
+    }
+  });
 });
 
 describe('helpers', () => {
@@ -177,7 +231,9 @@ describe('helpers', () => {
 
   test('long lines of identifiers do not make a rule backtrack for minutes', () => {
     // Each of these took 20+ seconds before the rules were bounded (cubic / quadratic backtracking).
-    for (const line of ['twilio_auth_'.repeat(2000), 'eyJ-'.repeat(50000)]) {
+    // The last one (1 MB, 100,000 matches on one line) took 5 to 17 seconds while overlaps were
+    // checked against a list of every earlier match.
+    for (const line of ['twilio_auth_'.repeat(2000), 'eyJ-'.repeat(50000), 'password: '.repeat(100000)]) {
       const start = Date.now();
       scanText(line, { path: 'bundle.txt' });
       assert.ok(Date.now() - start < 3000, `${line.slice(0, 12)}… took ${Date.now() - start} ms`);
