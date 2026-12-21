@@ -313,7 +313,7 @@ node bin/envkeeper.js scan  # run from source
 npm run site                # copies the browser-safe modules into site/lib, then serve site/ with any static server
 ```
 
-The website in `site/` is plain HTML, CSS and JavaScript with no build step. Its playground imports the same modules as the command-line tool (`check.js`, `init.js`, `textscan.js` and so on); `npm run site` copies them into `site/lib/` and fails if one of them imports a Node.js built-in. The `Publish website` workflow runs the tests and that step, then deploys `site/` to GitHub Pages. The explainer video is made from `media/` (see [media/README.md](media/README.md)).
+The website in `site/` is plain HTML, CSS and JavaScript with no build step. Its playground imports the same modules as the command-line tool (`check.js`, `init.js`, `textscan.js` and so on); `npm run site` copies them into `site/lib/` and fails if one of them imports a Node.js built-in. The `Publish website` workflow runs the tests and that step, then deploys `site/` to GitHub Pages.
 
 The tests build fake credentials at runtime from small pieces. This repository never contains a string that looks like a real key, so it passes its own scan and GitHub push protection.
 
