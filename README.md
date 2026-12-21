@@ -305,20 +305,6 @@ Set `NO_COLOR=1` or pass `--no-color` for plain output. `FORCE_COLOR=1` turns co
 - It only scans what's in front of it, so it doesn't search git history for secrets committed earlier. If a secret was ever committed, rotate it. Removing it from the latest version isn't enough.
 - Files larger than 1 MB and binary files are skipped.
 
-## Development
-
-```sh
-npm test                    # runs the node:test suite, no dependencies to install
-node bin/envkeeper.js scan  # run from source
-npm run site                # copies the browser-safe modules into site/lib, then serve site/ with any static server
-```
-
-The website in `site/` is plain HTML, CSS and JavaScript with no build step. Its playground imports the same modules as the command-line tool (`check.js`, `init.js`, `textscan.js` and so on); `npm run site` copies them into `site/lib/` and fails if one of them imports a Node.js built-in. The `Publish website` workflow runs the tests and that step, then deploys `site/` to GitHub Pages.
-
-The tests build fake credentials at runtime from small pieces. This repository never contains a string that looks like a real key, so it passes its own scan and GitHub push protection.
-
-Releases: push a tag such as `v1.0.1`. The release workflow then runs the tests, compiles the standalone binaries with Bun and attaches them to a GitHub Release.
-
 ## License
 
 [MIT](LICENSE)
