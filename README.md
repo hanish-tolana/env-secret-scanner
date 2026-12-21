@@ -2,7 +2,7 @@
   <img src="docs/icon.png" width="112" alt="envkeeper icon">
 </p>
 
-<h1 align="center">envkeeper</h1>
+<h1 align="center">envkeeper: .env checker and secret scanner for the command line</h1>
 
 <p align="center">
   Keep your <code>.env</code> files in sync with <code>.env.example</code>, and keep secrets out of git.<br>

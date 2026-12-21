@@ -22,10 +22,15 @@
   },
   "keywords": [
     "dotenv",
+    "env-validator",
+    "dotenv-linter",
+    "secret-scanner",
+    "api-keys",
+    "pre-commit",
+    "git-hooks",
     "env",
     "secrets",
     "secret-scanning",
-    "pre-commit",
     "git-hook",
     "cli"
   ],
