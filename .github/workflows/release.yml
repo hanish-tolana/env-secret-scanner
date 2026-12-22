@@ -58,5 +58,5 @@ jobs:
         run: |
           gh release create "$GITHUB_REF_NAME" dist/* \
             --repo "$GITHUB_REPOSITORY" \
-            --title "$GITHUB_REF_NAME" \
+            --title "envkeeper ${GITHUB_REF_NAME#v} – .env Checker & Secret Scanner" \
             --generate-notes
