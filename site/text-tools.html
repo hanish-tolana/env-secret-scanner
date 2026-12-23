@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Free text tools: compare two texts, remove duplicate lines, word counter, case converter</title>
+  <meta name="description" content="Free online text tools with no ads: compare two texts (diff checker), remove duplicate lines, sort lines, word and character counter, case converter, find and replace. Works offline in your browser; nothing is uploaded.">
+  <link rel="canonical" href="https://hanish-tolana.github.io/envkeeper/text-tools.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="envkeeper">
+  <meta property="og:title" content="Free text tools: compare two texts, remove duplicate lines, word counter, case converter">
+  <meta property="og:description" content="Compare two texts, remove duplicate lines, sort lines, count words, change case, find and replace. No ads, no account; nothing is uploaded.">
+  <meta property="og:url" content="https://hanish-tolana.github.io/envkeeper/text-tools.html">
+  <meta property="og:image" content="https://hanish-tolana.github.io/envkeeper/media/explainer-poster.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#06070b" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#eef0f6" media="(prefers-color-scheme: light)">
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="preload" href="fonts/InterVariable-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="glass.css">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="text-tools.css">
+  <script type="module" src="text-tools.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#tools">Skip to the tools</a>
+
+  <header class="navbar liquid">
+    <a class="brand" href="./" aria-label="envkeeper home">
+      <img src="icons/icon-192.png" alt="" width="32" height="32">
+      <span>envkeeper</span>
+    </a>
+    <nav class="nav-links" aria-label="Sections">
+      <a href="#tools" aria-current="page">Text tools</a>
+      <a href="./#playground">.env checker</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <div class="nav-actions">
+      <a class="btn liquid sm" href="https://github.com/hanish-tolana/envkeeper">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16"/></svg>
+        Source
+      </a>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="tt-hero wrap">
+      <p class="eyebrow"><span class="dot live"></span>Free · No ads · Nothing is uploaded</p>
+      <h1 class="display">Text tools that <span class="shine-text">mind their own business.</span></h1>
+      <p class="lead">Compare two texts, remove duplicate lines, sort, count words, change case, find and replace. Everything happens in your browser, so private text stays private.</p>
+    </section>
+
+    <section class="wrap" id="tools" aria-label="Text tools">
+      <div class="tt glass" id="tt" data-tool="compare">
+        <div class="tt-bar">
+          <div class="segmented liquid tt-tabs" role="tablist" aria-label="Tool" id="tt-tabs">
+            <button type="button" role="tab" aria-selected="true" data-value="compare" id="tab-compare" aria-controls="panel-compare">Compare</button>
+            <button type="button" role="tab" aria-selected="false" data-value="lines" id="tab-lines" aria-controls="panel-lines" tabindex="-1">Clean lines</button>
+            <button type="button" role="tab" aria-selected="false" data-value="case" id="tab-case" aria-controls="panel-case" tabindex="-1">Change case</button>
+            <button type="button" role="tab" aria-selected="false" data-value="count" id="tab-count" aria-controls="panel-count" tabindex="-1">Count</button>
+            <button type="button" role="tab" aria-selected="false" data-value="replace" id="tab-replace" aria-controls="panel-replace" tabindex="-1">Find &amp; replace</button>
+          </div>
+        </div>
+
+        <!-- ================================================== compare -->
+        <div class="tt-panel" id="panel-compare" role="tabpanel" aria-labelledby="tab-compare">
+          <div class="tt-two">
+            <label class="tt-field">
+              <span class="tt-label">Original text</span>
+              <textarea id="cmp-a" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Paste the first text here"></textarea>
+            </label>
+            <label class="tt-field">
+              <span class="tt-label">Changed text</span>
+              <textarea id="cmp-b" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Paste the second text here"></textarea>
+            </label>
+          </div>
+          <div class="tt-options">
+            <label class="switch"><input type="checkbox" role="switch" id="cmp-case"><span class="switch-ui"></span><span>Ignore capital letters</span></label>
+            <label class="switch"><input type="checkbox" role="switch" id="cmp-space"><span class="switch-ui"></span><span>Ignore extra spaces</span></label>
+            <label class="switch"><input type="checkbox" role="switch" id="cmp-only"><span class="switch-ui"></span><span>Show only what changed</span></label>
+            <span class="tt-grow"></span>
+            <button type="button" class="btn plain sm" id="cmp-sample">Try an example</button>
+            <button type="button" class="btn plain sm" id="cmp-swap">Swap sides</button>
+          </div>
+          <div class="tt-result">
+            <div class="tt-result-head">
+              <p class="tt-summary" id="cmp-summary" aria-live="polite">Paste two texts to see what changed.</p>
+              <div class="tt-chips" id="cmp-chips" hidden>
+                <span class="chip added" id="cmp-added"></span>
+                <span class="chip removed" id="cmp-removed"></span>
+                <span class="chip" id="cmp-same"></span>
+              </div>
+            </div>
+            <ol class="diff" id="cmp-out" aria-label="Differences"></ol>
+          </div>
+        </div>
+
+        <!-- ================================================== one-text tools -->
+        <div class="tt-panel" id="panel-single" hidden>
+          <label class="tt-field">
+            <span class="tt-label">Your text</span>
+            <textarea id="src" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Paste or type your text here"></textarea>
+          </label>
+
+          <div id="panel-lines" role="tabpanel" aria-labelledby="tab-lines" hidden>
+            <div class="tt-options">
+              <label class="switch"><input type="checkbox" role="switch" id="ln-dedupe" checked><span class="switch-ui"></span><span>Remove duplicate lines</span></label>
+              <label class="switch"><input type="checkbox" role="switch" id="ln-nocase"><span class="switch-ui"></span><span>Treat “Apple” and “apple” as the same</span></label>
+              <label class="switch"><input type="checkbox" role="switch" id="ln-empty"><span class="switch-ui"></span><span>Remove empty lines</span></label>
+              <label class="switch"><input type="checkbox" role="switch" id="ln-trim"><span class="switch-ui"></span><span>Trim spaces at the ends</span></label>
+              <label class="switch"><input type="checkbox" role="switch" id="ln-reverse"><span class="switch-ui"></span><span>Reverse the order</span></label>
+              <label class="switch"><input type="checkbox" role="switch" id="ln-number"><span class="switch-ui"></span><span>Number the lines</span></label>
+              <label class="tt-select">
+                <span>Sort</span>
+                <select id="ln-sort">
+                  <option value="none">Keep the order</option>
+                  <option value="az">A to Z</option>
+                  <option value="za">Z to A</option>
+                  <option value="short">Shortest first</option>
+                  <option value="long">Longest first</option>
+                </select>
+              </label>
+            </div>
+          </div>
+
+          <div id="panel-case" role="tabpanel" aria-labelledby="tab-case" hidden>
+            <div class="tt-cases" role="radiogroup" aria-label="Case" id="case-styles">
+              <button type="button" class="chip tap" role="radio" aria-checked="true" data-style="sentence">Sentence case</button>
+              <button type="button" class="chip tap" role="radio" aria-checked="false" data-style="title">Title Case</button>
+              <button type="button" class="chip tap" role="radio" aria-checked="false" data-style="upper">UPPER CASE</button>
+              <button type="button" class="chip tap" role="radio" aria-checked="false" data-style="lower">lower case</button>
+              <button type="button" class="chip tap mono" role="radio" aria-checked="false" data-style="camel">camelCase</button>
+              <button type="button" class="chip tap mono" role="radio" aria-checked="false" data-style="pascal">PascalCase</button>
+              <button type="button" class="chip tap mono" role="radio" aria-checked="false" data-style="snake">snake_case</button>
+              <button type="button" class="chip tap mono" role="radio" aria-checked="false" data-style="kebab">kebab-case</button>
+              <button type="button" class="chip tap mono" role="radio" aria-checked="false" data-style="constant">CONSTANT_CASE</button>
+            </div>
+          </div>
+
+          <div id="panel-replace" role="tabpanel" aria-labelledby="tab-replace" hidden>
+            <div class="tt-two tight">
+              <label class="tt-field"><span class="tt-label">Find</span><input type="text" id="rp-find" spellcheck="false" autocapitalize="off" autocomplete="off"></label>
+              <label class="tt-field"><span class="tt-label">Replace with</span><input type="text" id="rp-with" spellcheck="false" autocapitalize="off" autocomplete="off"></label>
+            </div>
+            <div class="tt-options">
+              <label class="switch"><input type="checkbox" role="switch" id="rp-case"><span class="switch-ui"></span><span>Match capital letters</span></label>
+              <label class="switch"><input type="checkbox" role="switch" id="rp-word"><span class="switch-ui"></span><span>Whole words only</span></label>
+              <label class="switch"><input type="checkbox" role="switch" id="rp-regex"><span class="switch-ui"></span><span>Regular expression</span></label>
+            </div>
+          </div>
+
+          <div id="panel-count" role="tabpanel" aria-labelledby="tab-count" hidden>
+            <dl class="tt-stats" id="count-stats">
+              <div><dt>Words</dt><dd id="ct-words">0</dd></div>
+              <div><dt>Characters</dt><dd id="ct-chars">0</dd></div>
+              <div><dt>Without spaces</dt><dd id="ct-nospace">0</dd></div>
+              <div><dt>Sentences</dt><dd id="ct-sentences">0</dd></div>
+              <div><dt>Paragraphs</dt><dd id="ct-paragraphs">0</dd></div>
+              <div><dt>Lines</dt><dd id="ct-lines">0</dd></div>
+              <div><dt>Reading time</dt><dd id="ct-read">0 sec</dd></div>
+              <div><dt>Speaking time</dt><dd id="ct-speak">0 sec</dd></div>
+            </dl>
+            <div class="tt-top" id="ct-top-wrap" hidden>
+              <span class="tt-label">Most used words</span>
+              <ul class="tt-chips" id="ct-top"></ul>
+            </div>
+          </div>
+
+          <div class="tt-result" id="out-wrap">
+            <div class="tt-result-head">
+              <p class="tt-summary" id="out-summary" aria-live="polite"></p>
+              <div class="tt-actions">
+                <button type="button" class="btn plain sm" id="out-reuse">Use as input</button>
+                <button type="button" class="btn liquid sm" id="out-save">Save .txt</button>
+                <button type="button" class="btn primary sm" id="out-copy">Copy</button>
+              </div>
+            </div>
+            <label class="tt-field">
+              <span class="visually-hidden">Result</span>
+              <textarea id="out" readonly spellcheck="false" placeholder="The result appears here"></textarea>
+            </label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section wrap" aria-labelledby="what-title">
+      <div class="section-head">
+        <p class="eyebrow">What is here</p>
+        <h2 class="title" id="what-title">Five everyday jobs, without the ads.</h2>
+      </div>
+      <div class="grid-auto features">
+        <article class="glass feature">
+          <h3>Compare two texts</h3>
+          <p>A diff checker: see which lines were added, removed or changed between two versions of a document, a list or a config file.</p>
+        </article>
+        <article class="glass feature">
+          <h3>Remove duplicate lines</h3>
+          <p>Clean up a list: drop repeats and empty lines, trim spaces, sort A to Z or by length, and number the result.</p>
+        </article>
+        <article class="glass feature">
+          <h3>Word and character counter</h3>
+          <p>Words, characters with and without spaces, sentences, paragraphs, reading time and the words you use most.</p>
+        </article>
+        <article class="glass feature">
+          <h3>Case converter</h3>
+          <p>Sentence case, Title Case, UPPER and lower, plus camelCase, snake_case and kebab-case for code.</p>
+        </article>
+        <article class="glass feature">
+          <h3>Find and replace</h3>
+          <p>Replace every match at once, with whole-word matching and regular expressions when you need them.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section wrap" id="faq" aria-labelledby="faq-title">
+      <div class="section-head">
+        <p class="eyebrow">FAQ</p>
+        <h2 class="title" id="faq-title">Questions</h2>
+      </div>
+      <div class="faq">
+        <details class="glass">
+          <summary>Is my text sent anywhere?</summary>
+          <p>No. The tools are plain JavaScript that runs in your browser. The page makes no network requests after it has loaded, has no ads and no tracking, and does not save what you type.</p>
+        </details>
+        <details class="glass">
+          <summary>How does the text comparison work?</summary>
+          <p>It compares line by line and finds the smallest set of added and removed lines that turns the first text into the second. A changed line shows as one removed line followed by one added line.</p>
+        </details>
+        <details class="glass">
+          <summary>Is there a size limit?</summary>
+          <p>No fixed limit. Texts of tens of thousands of lines work. Two very long texts that have almost nothing in common are shown as one block removed and one block added.</p>
+        </details>
+        <details class="glass">
+          <summary>What does this have to do with envkeeper?</summary>
+          <p>envkeeper is a free tool for developers that compares <code>.env</code> files and finds secrets before they are committed. These text tools do the same kind of careful, private comparing for any text. <a href="./">See envkeeper</a>.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer glass wrap">
+    <a class="brand" href="./">
+      <img src="icons/icon-192.png" alt="" width="32" height="32">
+      <span>envkeeper</span>
+    </a>
+    <p class="footer-note">Free and open source under the MIT license. No ads and no tracking on this page.</p>
+    <nav class="footer-links" aria-label="Project links">
+      <a href="./">.env checker</a>
+      <a href="https://github.com/hanish-tolana/envkeeper">Source code</a>
+      <a href="https://github.com/hanish-tolana/envkeeper/issues">Report a problem</a>
+    </nav>
+  </footer>
+</body>
+</html>

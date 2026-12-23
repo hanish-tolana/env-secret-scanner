@@ -21,6 +21,8 @@
 
 Try it without installing anything: the [playground](https://hanish-tolana.github.io/envkeeper/#playground) runs the real envkeeper code in your browser. Paste or drop your own `.env`, `.env.example` or source files; nothing is uploaded.
 
+The website also has free [text tools](https://hanish-tolana.github.io/envkeeper/text-tools.html) for everyone, with no ads: compare two texts, remove duplicate lines, sort lines, count words, change case, find and replace. They run in your browser too.
+
 ---
 
 ## What it does
