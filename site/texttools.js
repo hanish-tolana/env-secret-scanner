@@ -245,3 +245,94 @@ export function findReplace(text, find, replacement, opts = {}) {
       });
   return { text: out, count };
 }
+
+// ---------------------------------------------------------------- convert
+
+const toBase64 = (text) => {
+  let bin = '';
+  for (const b of new TextEncoder().encode(text)) bin += String.fromCharCode(b);
+  return btoa(bin);
+};
+const fromBase64 = (text) => {
+  const clean = text.replace(/\s+/g, '').replace(/-/g, '+').replace(/_/g, '/').replace(/=+$/, '');
+  if (/[^A-Za-z0-9+/]/.test(clean) || clean.length % 4 === 1) throw new Error('This is not Base64.');
+  const bytes = Uint8Array.from(atob(clean), (c) => c.charCodeAt(0));
+  try {
+    return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+  } catch {
+    throw new Error('This Base64 holds a file or picture, not text.');
+  }
+};
+
+/** Where JSON breaks, in words: "line 3, column 5". Engines report it differently, so it is worked out here. */
+function jsonProblem(text, message) {
+  const pos = /position (\d+)/.exec(message);
+  const lc = /line (\d+) column (\d+)/.exec(message);
+  if (lc) return `Not valid JSON: check line ${lc[1]}, column ${lc[2]}.`;
+  if (!pos) return 'Not valid JSON yet.';
+  const before = text.slice(0, Number(pos[1])).split('\n');
+  return `Not valid JSON: check line ${before.length}, column ${before.at(-1).length + 1}.`;
+}
+
+export const CONVERSIONS = {
+  'json-pretty': (t) => JSON.stringify(JSON.parse(t), null, 2),
+  'json-min': (t) => JSON.stringify(JSON.parse(t)),
+  'b64-enc': toBase64,
+  'b64-dec': fromBase64,
+  'url-enc': (t) => encodeURIComponent(t),
+  'url-dec': (t) => decodeURIComponent(t.replace(/\+/g, ' ')),
+};
+
+/** Converts text. Returns { text } or { text: '', error } with a message a person can act on. */
+export function convertText(text, kind) {
+  if (text === '') return { text: '' };
+  try {
+    return { text: CONVERSIONS[kind](text) };
+  } catch (e) {
+    if (kind.startsWith('json')) return { text: '', error: jsonProblem(text, e.message) };
+    if (kind === 'url-dec') return { text: '', error: 'A % sign in this text is not followed by a valid code.' };
+    if (kind === 'url-enc') return { text: '', error: 'This text holds half a character and cannot be encoded.' };
+    return { text: '', error: e.message };
+  }
+}
+
+// ---------------------------------------------------------------- passwords and ids
+
+const SETS = { lower: 'abcdefghijklmnopqrstuvwxyz', upper: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', digits: '0123456789', symbols: '!#$%&*+-=?@^_~' };
+const LOOKALIKES = /[Il1O0o]/g;
+
+/** A fair random number below n: values that would favour the first few choices are thrown away. */
+function below(n) {
+  const max = 2 ** 32 - (2 ** 32 % n);
+  const box = new Uint32Array(1);
+  do crypto.getRandomValues(box);
+  while (box[0] >= max);
+  return box[0] % n;
+}
+
+/** A random password with at least one character from every chosen kind. */
+export function makePassword({ length = 20, symbols = true, digits = true, clear = false } = {}) {
+  const kinds = [SETS.lower, SETS.upper, digits && SETS.digits, symbols && SETS.symbols].filter(Boolean).map((s) => (clear ? s.replace(LOOKALIKES, '') : s));
+  const n = Math.min(128, Math.max(8, Math.round(length) || 20));
+  const all = kinds.join('');
+  const out = kinds.map((k) => k[below(k.length)]);
+  while (out.length < n) out.push(all[below(all.length)]);
+  for (let i = out.length - 1; i > 0; i -= 1) {
+    const j = below(i + 1);
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return { text: out.join(''), bits: Math.floor(n * Math.log2(all.length)) };
+}
+
+const hex = (bytes) => Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+
+/** A random UUID, version 4. */
+export function makeUuid() {
+  const b = crypto.getRandomValues(new Uint8Array(16));
+  b[6] = (b[6] & 0x0f) | 0x40;
+  b[8] = (b[8] & 0x3f) | 0x80;
+  return hex(b).replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, '$1-$2-$3-$4-$5');
+}
+
+/** 32 random bytes as hex: for session secrets and signing keys in a .env file. */
+export const makeKey = () => hex(crypto.getRandomValues(new Uint8Array(32)));

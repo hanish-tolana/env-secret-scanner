@@ -1,10 +1,10 @@
 {
-  "name": "envkeeper",
-  "version": "1.0.2",
-  "description": "Keep .env files in sync with .env.example and keep secrets out of git. Zero dependencies.",
+  "name": "hushpoint",
+  "version": "2.0.0",
+  "description": "Check .env files against .env.example and stop secrets from being committed to git. Zero dependencies.",
   "type": "module",
   "bin": {
-    "envkeeper": "bin/envkeeper.js"
+    "hushpoint": "bin/hushpoint.js"
   },
   "files": [
     "bin",
@@ -32,16 +32,18 @@
     "secrets",
     "secret-scanning",
     "git-hook",
-    "cli"
+    "cli",
+    "env-checker",
+    "leak-prevention"
   ],
   "author": "hanish-tolana",
   "license": "MIT",
-  "homepage": "https://hanish-tolana.github.io/envkeeper/",
+  "homepage": "https://hanish-tolana.github.io/env-secret-scanner/",
   "repository": {
     "type": "git",
-    "url": "https://github.com/hanish-tolana/envkeeper.git"
+    "url": "https://github.com/hanish-tolana/env-secret-scanner.git"
   },
   "bugs": {
-    "url": "https://github.com/hanish-tolana/envkeeper/issues"
+    "url": "https://github.com/hanish-tolana/env-secret-scanner/issues"
   }
 }

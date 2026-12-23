@@ -15,7 +15,7 @@ describe('private env file names', () => {
   });
 });
 
-describe('.envkeeperignore matching', () => {
+describe('.hushpointignore matching', () => {
   const ignored = makeIgnore(['# comment', 'fixtures/', '*.snap', '/docs/example.md', 'test/**/data.txt', '!keep.snap'].join('\n'));
   test('patterns', () => {
     assert.equal(ignored('fixtures/a.txt'), true);
@@ -77,11 +77,11 @@ describe('scanning a folder that is not a git repository', () => {
     assert.deepEqual(result.skipped, [{ path: 'fake-bom.bin', reason: 'binary' }]);
   });
 
-  test('.envkeeperignore and envkeeper:allow suppress findings', () => {
+  test('.hushpointignore and hushpoint:allow suppress findings', () => {
     const dir = tmpdir();
-    write(dir, '.envkeeperignore', 'fixtures/\n');
+    write(dir, '.hushpointignore', 'fixtures/\n');
     write(dir, 'fixtures/sample.txt', `${fake.npm()}\n`);
-    write(dir, 'src/a.txt', `${fake.npm()} envkeeper:allow\n${fake.sendgrid()}\n`);
+    write(dir, 'src/a.txt', `${fake.npm()} hushpoint:allow\n${fake.sendgrid()}\n`);
     const result = scanProject({ cwd: dir });
     assert.deepEqual(rules(result), ['src/a.txt:sendgrid-api-key']);
     assert.equal(result.findings[0].line, 2);
@@ -190,7 +190,7 @@ describe('--staged', () => {
     git(repo, 'add', '.');
     git(repo, 'commit', '-q', '-m', 'init');
     git(repo, 'rm', '-q', 'gone.txt');
-    write(repo, '.envkeeperignore', 'fixtures/**\n');
+    write(repo, '.hushpointignore', 'fixtures/**\n');
     write(repo, 'fixtures/f.txt', `${fake.npm()}\n`);
     git(repo, 'add', '.');
     const result = scanProject({ cwd: repo, staged: true });

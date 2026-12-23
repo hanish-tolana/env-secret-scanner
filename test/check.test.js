@@ -47,5 +47,5 @@ test('real-looking secrets inside the example file are errors', () => {
 test('missing files are reported, not thrown', () => {
   assert.deepEqual(summary(run(null, 'A=\n').errors), ['env-missing:']);
   assert.deepEqual(summary(run('A=1\n', null).errors), ['example-missing:']);
-  assert.match(run('A=1\n', null).errors[0].message, /envkeeper init/);
+  assert.match(run('A=1\n', null).errors[0].message, /hushpoint init/);
 });

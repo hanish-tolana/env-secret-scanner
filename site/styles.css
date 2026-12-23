@@ -1,4 +1,4 @@
-/* envkeeper website. Loaded after glass.css (the shared design system). */
+/* hushpoint website. Loaded after glass.css (the shared design system). */
 
 :root {
   --accent: #22c55e;
@@ -1496,6 +1496,11 @@ code {
 
 .rules-foot {
   margin: 16px 0 0;
+}
+
+.rules-foot code,
+.dl-foot code {
+  color: var(--text-2);
 }
 
 /* ------------------------------------------------------------------ snippets */

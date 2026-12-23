@@ -1,12 +1,12 @@
-// Install or remove a git pre-commit hook that runs `envkeeper scan --staged`.
+// Install or remove a git pre-commit hook that runs `hushpoint scan --staged`.
 
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { git, gitRoot, UsageError } from './scan.js';
 
-export const HOOK_MARKER = '# envkeeper-managed-hook';
-const BACKUP_SUFFIX = '.envkeeper-backup';
+export const HOOK_MARKER = '# hushpoint-managed-hook';
+const BACKUP_SUFFIX = '.hushpoint-backup';
 
 /** Directory git runs hooks from, honouring core.hooksPath. */
 export function hooksDir(cwd) {
@@ -30,7 +30,7 @@ const shellPath = (p) => (process.platform === 'win32' ? p.replace(/\\/g, '/') :
 const quote = (s) => `"${String(s).replace(/(["\\$`])/g, '\\$1')}"`;
 
 /**
- * The command the hook should run, pointing at this exact envkeeper.
+ * The command the hook should run, pointing at this exact hushpoint.
  * @param {{execPath?: string, cliPath?: string}} [runtime] overrides for tests
  */
 export function selfCommand(runtime = {}) {
@@ -42,7 +42,7 @@ export function selfCommand(runtime = {}) {
     return quote(shellPath(execPath)); // a compiled single-file binary
   }
   if (/[\\/]_npx[\\/]/.test(cliPath)) {
-    return 'npx --yes github:hanish-tolana/envkeeper'; // npx cache paths are temporary
+    return 'npx --yes github:hanish-tolana/env-secret-scanner'; // npx cache paths are temporary
   }
   return `${quote(shellPath(execPath))} ${quote(shellPath(cliPath))}`;
 }
@@ -51,7 +51,7 @@ function defaultCliPath() {
   try {
     const here = fileURLToPath(import.meta.url);
     if (here.includes('$bunfs') || here.includes('~BUN')) return null; // inside a compiled binary
-    return path.resolve(path.dirname(here), '..', 'bin', 'envkeeper.js');
+    return path.resolve(path.dirname(here), '..', 'bin', 'hushpoint.js');
   } catch {
     return null;
   }
@@ -62,7 +62,7 @@ export function hookScript(command) {
     '#!/bin/sh',
     HOOK_MARKER,
     '# Blocks commits that contain secrets or private .env files.',
-    '# Remove with: envkeeper hook uninstall   (skip once with: git commit --no-verify)',
+    '# Remove with: hushpoint hook uninstall   (skip once with: git commit --no-verify)',
     `${command} scan --staged`,
     '',
   ].join('\n');
@@ -88,8 +88,8 @@ export function installHook({ cwd, force = false, runtime }) {
     } else if (!force) {
       const err = new HookConflictError(
         `a pre-commit hook already exists at ${file}.\n` +
-          `To run envkeeper from it, add this line to that hook:\n\n    ${command} scan --staged\n\n` +
-          'Or replace it with: envkeeper hook install --force (the old hook is kept as pre-commit' + BACKUP_SUFFIX + ')'
+          `To run hushpoint from it, add this line to that hook:\n\n    ${command} scan --staged\n\n` +
+          'Or replace it with: hushpoint hook install --force (the old hook is kept as pre-commit' + BACKUP_SUFFIX + ')'
       );
       err.path = file;
       err.command = `${command} scan --staged`;

@@ -68,7 +68,7 @@ test('comments holding secrets and unparseable lines are not copied', () => {
   const { text } = makeExample(src);
   assert.ok(!text.includes(fake.githubToken()));
   assert.ok(!text.includes(fake.password()));
-  assert.match(text, /comment removed by envkeeper/);
+  assert.match(text, /comment removed by hushpoint/);
   assert.match(text, /^BROKEN=$/m);
 });
 

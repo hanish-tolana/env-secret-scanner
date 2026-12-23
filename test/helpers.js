@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 // Never let tests discover a git repository that happens to contain the temp folder.
 process.env.GIT_CEILING_DIRECTORIES = fs.realpathSync(os.tmpdir());
 
-export const CLI = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'bin', 'envkeeper.js');
+export const CLI = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'bin', 'hushpoint.js');
 
 const ALNUM = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
 const UPPER_NUM = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
@@ -71,13 +71,13 @@ export const fake = {
   password: () => j('Q7v', rand(17, ALNUM + '!@%^&*', 35)),
 };
 
-export function tmpdir(prefix = 'envkeeper-') {
+export function tmpdir(prefix = 'hushpoint-') {
   return fs.mkdtempSync(path.join(os.tmpdir(), prefix));
 }
 
 /** Symbolic links need developer mode or admin rights on Windows; tests that need one skip without. */
 export const canSymlink = (() => {
-  const dir = tmpdir('envkeeper-link-');
+  const dir = tmpdir('hushpoint-link-');
   try {
     fs.writeFileSync(path.join(dir, 'target'), '');
     fs.symlinkSync(path.join(dir, 'target'), path.join(dir, 'link'), 'file');
@@ -105,7 +105,7 @@ export function git(dir, ...args) {
 }
 
 export function gitRepo() {
-  const dir = tmpdir('envkeeper-repo-');
+  const dir = tmpdir('hushpoint-repo-');
   git(dir, 'init', '-q', '-b', 'main');
   return dir;
 }

@@ -1,7 +1,7 @@
 name: Publish website
 
 # Publishes the site/ folder (with its in-browser playground) to GitHub Pages.
-# The playground imports the real envkeeper modules, which `npm run site` copies into site/lib/src.
+# The playground imports the real hushpoint modules, which `npm run site` copies into site/lib/src.
 on:
   push:
     branches: [main]

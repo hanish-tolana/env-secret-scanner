@@ -1,0 +1,67 @@
+WEBVTT
+
+00:00:00.300 --> 00:00:02.190
+You paste an API key into
+
+00:00:01.940 --> 00:00:03.510
+your code to test something.
+
+00:00:04.300 --> 00:00:06.330
+One push later, anyone on
+
+00:00:06.080 --> 00:00:07.470
+the internet can read it.
+
+00:00:08.270 --> 00:00:09.940
+Hushpoint catches it before
+
+00:00:09.690 --> 00:00:11.020
+it leaves your computer.
+
+00:00:11.830 --> 00:00:13.440
+The check command compares your
+
+00:00:13.190 --> 00:00:15.320
+.env file with the example.
+
+00:00:15.660 --> 00:00:18.130
+It finds missing keys, empty values,
+
+00:00:18.360 --> 00:00:20.229
+and real secrets in the wrong file.
+
+00:00:21.030 --> 00:00:22.640
+Install the git hook once.
+
+00:00:22.940 --> 00:00:24.650
+From then on, a commit that
+
+00:00:24.400 --> 00:00:25.950
+holds a secret is stopped.
+
+00:00:26.830 --> 00:00:28.880
+The init command writes a safe example
+
+00:00:28.630 --> 00:00:31.480
+file, with the real values taken out.
+
+00:00:32.299 --> 00:00:34.290
+The website has free text tools too.
+
+00:00:34.590 --> 00:00:36.769
+Compare two texts, format JSON,
+
+00:00:37.100 --> 00:00:38.440
+or make a strong password.
+
+00:00:39.370 --> 00:00:41.340
+It runs on Windows, Mac and
+
+00:00:41.090 --> 00:00:42.600
+Linux, as a single file.
+
+00:00:43.470 --> 00:00:44.260
+Hushpoint.
+
+00:00:44.570 --> 00:00:45.880
+Free and open source.

@@ -225,8 +225,8 @@ describe('helpers', () => {
     assert.equal(redact('abcdefgh'), 'ab…');
   });
 
-  test('envkeeper:allow on a line silences it', () => {
-    assert.deepEqual(rulesIn(`TOKEN=${fake.githubToken()} # envkeeper:allow`), []);
+  test('hushpoint:allow on a line silences it', () => {
+    assert.deepEqual(rulesIn(`TOKEN=${fake.githubToken()} # hushpoint:allow`), []);
   });
 
   test('long lines of identifiers do not make a rule backtrack for minutes', () => {

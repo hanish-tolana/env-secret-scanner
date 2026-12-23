@@ -1,4 +1,4 @@
-// Turning envkeeper's terminal and JSON output into HTML. Pure functions (no DOM), so the
+// Turning hushpoint's terminal and JSON output into HTML. Pure functions (no DOM), so the
 // explainer video's build script can use them in Node.js too.
 
 export const esc = (s) =>
@@ -6,7 +6,7 @@ export const esc = (s) =>
 
 const FG = { 31: 'red', 32: 'green', 33: 'yellow', 36: 'cyan', 90: 'gray' };
 
-/** Convert the ANSI colours envkeeper's palette() emits (one line at a time) into spans. */
+/** Convert the ANSI colours hushpoint's palette() emits (one line at a time) into spans. */
 export function ansiToHtml(text) {
   const st = { bold: false, dim: false, fg: null };
   const re = /\x1b\[(\d+)m/g;

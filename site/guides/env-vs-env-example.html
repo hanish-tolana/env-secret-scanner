@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; media-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'" />
+    <!-- search -->
+    <title>.env vs .env.example: Keep Them in Sync Automatically</title>
+    <meta name="description" content="What belongs in .env and what in .env.example, why they drift apart, and how to check them on every commit and in CI with one small command." />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+    <link rel="canonical" href="https://hanish-tolana.github.io/env-secret-scanner/guides/env-vs-env-example.html" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Hushpoint" />
+    <meta property="og:title" content=".env vs .env.example: Keep Them in Sync Automatically" />
+    <meta property="og:description" content="What belongs in .env and what in .env.example, why they drift apart, and how to check them on every commit and in CI with one small command." />
+    <meta property="og:url" content="https://hanish-tolana.github.io/env-secret-scanner/guides/env-vs-env-example.html" />
+    <meta property="og:image" content="https://hanish-tolana.github.io/env-secret-scanner/media/share.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Hushpoint: .env Checker &amp; Secret Scanner" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":".env vs .env.example: Keep Them in Sync Automatically","description":"What belongs in .env and what in .env.example, why they drift apart, and how to check them on every commit and in CI with one small command.","url":"https://hanish-tolana.github.io/env-secret-scanner/guides/env-vs-env-example.html","mainEntityOfPage":"https://hanish-tolana.github.io/env-secret-scanner/guides/env-vs-env-example.html","image":"https://hanish-tolana.github.io/env-secret-scanner/media/share.jpg","dateModified":"2026-12-24","author":{"@type":"Person","name":"hanish-tolana","url":"https://github.com/hanish-tolana"},"about":{"@id":"https://hanish-tolana.github.io/env-secret-scanner/#app"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Hushpoint","item":"https://hanish-tolana.github.io/env-secret-scanner/"},{"@type":"ListItem","position":2,"name":"Keep .env and .env.example in sync","item":"https://hanish-tolana.github.io/env-secret-scanner/guides/env-vs-env-example.html"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Should I commit .env.development?","acceptedAnswer":{"@type":"Answer","text":"Only if it holds nothing secret. A common pattern is to commit shared defaults and keep every real key in .env or .env.local, which git ignores."}}]}]}</script>
+    <!-- /search -->
+    <meta name="theme-color" content="#06070b" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#eef0f6" media="(prefers-color-scheme: light)" />
+    <link rel="icon" type="image/png" sizes="32x32" href="../icons/favicon-32.png" />
+    <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png" />
+    <link rel="stylesheet" href="../glass.css" />
+    <link rel="stylesheet" href="../styles.css" />
+    <link rel="stylesheet" href="../suite.css" />
+    <script src="../theme.js"></script>
+    <script type="module" src="../guide.js"></script>
+  </head>
+  <body>
+    <div class="aurora" aria-hidden="true"><div class="aurora-layer"><i></i><i></i><i></i></div></div>
+    <nav class="navbar liquid" aria-label="Main">
+      <a class="brand" href="../"><img src="../icons/icon-192.png" alt="" width="32" height="32" />Hushpoint</a>
+      <div class="nav-actions"><a class="btn primary sm" href="../#playground">Open Hushpoint</a></div>
+    </nav>
+    <main class="guide wrap">
+      <article>
+        <p class="crumbs"><a href="../">Hushpoint</a> <span aria-hidden="true">/</span> Guides</p>
+        <h1>.env vs .env.example: Keep Them in Sync Automatically</h1>
+        <p class="guide-intro">.env holds the real values and never goes into git. .env.example lists the same names with safe placeholders and always does. They drift apart when someone adds a variable to one and forgets the other, so let a command compare them.</p>
+        <p><a class="btn primary lg" href="../#playground">Compare two files</a></p>
+        <h2>Who holds what</h2>
+<pre tabindex="0"><code># .env  (ignored by git)
+DATABASE_URL=postgres://app:real-password@db.internal/app
+LOG_LEVEL=info
+
+# .env.example  (committed)
+# Connection string for the main database
+DATABASE_URL=
+LOG_LEVEL=info</code></pre>
+<p>Keep harmless defaults in the example, such as a log level or a port. Leave secrets empty and explain in a comment where to get them.</p>
+<h2>Compare them</h2>
+<pre tabindex="0"><code>npx github:hanish-tolana/env-secret-scanner check</code></pre>
+<p>It lists names that are missing on either side, values that are empty but required, duplicates and broken lines. It only prints names, never your values. You can <a href="../#playground">try it on this site</a> with your own files; they stay in your browser.</p>
+<h2>No example file yet?</h2>
+<pre tabindex="0"><code>npx github:hanish-tolana/env-secret-scanner init</code></pre>
+<p>This writes a <code>.env.example</code> from your <code>.env</code>, with the secrets taken out. Read it through before you commit it.</p>
+<h2>Check it in CI</h2>
+<p>The command ends with an error code when something is missing, so one line in your workflow is enough to stop a deploy that would crash on a missing variable. The <a href="https://github.com/hanish-tolana/env-secret-scanner#readme">README</a> has a ready-made example.</p>
+        <h2>Questions</h2>
+        <h3>Should I commit .env.development?</h3>
+        <p>Only if it holds nothing secret. A common pattern is to commit shared defaults and keep every real key in .env or .env.local, which git ignores.</p>
+      </article>
+      <aside class="guide-more" aria-label="More guides">
+        <h2>More guides</h2>
+        <div class="guide-cards">
+          <a class="glass guide-card" href="committed-api-key-to-git.html"><h3>I committed an API key</h3><p>You pushed a secret to GitHub. Revoke it first, then clean up: the right order, the commands to remove it from history, and how to stop it happening again.</p></a>
+          <a class="glass guide-card" href="../"><h3>Hushpoint</h3><p>.env Checker &amp; Secret Scanner. Free and open source.</p></a>
+        </div>
+      </aside>
+    </main>
+  </body>
+</html>

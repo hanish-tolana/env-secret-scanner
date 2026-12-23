@@ -50,7 +50,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.ar
     const files = buildSite();
     console.log(`Copied ${files.length} modules to site/lib/src: ${files.join(', ')}`);
   } catch (err) {
-    console.error(`envkeeper site: ${err.message}`);
+    console.error(`hushpoint site: ${err.message}`);
     process.exitCode = 1;
   }
 }

@@ -26,9 +26,9 @@ describe('basics', () => {
     assert.equal(r.code, 0);
     assert.match(r.stdout, /Usage:/);
     r = runCli(['check', '--help']);
-    assert.match(r.stdout, /Usage: envkeeper check/);
+    assert.match(r.stdout, /Usage: hushpoint check/);
     r = runCli(['help', 'scan']);
-    assert.match(r.stdout, /Usage: envkeeper scan/);
+    assert.match(r.stdout, /Usage: hushpoint scan/);
     r = runCli([]);
     assert.equal(r.code, 2);
     assert.match(r.stdout, /Usage:/);
@@ -181,9 +181,9 @@ describe('colors', () => {
 
 describe('package', () => {
   test('bin and files are set up for npx', () => {
-    assert.equal(pkg.bin.envkeeper, 'bin/envkeeper.js');
+    assert.equal(pkg.bin.hushpoint, 'bin/hushpoint.js');
     assert.ok(pkg.files.includes('bin') && pkg.files.includes('src'));
-    const bin = fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'bin', 'envkeeper.js'), 'utf8');
+    const bin = fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'bin', 'hushpoint.js'), 'utf8');
     assert.ok(bin.startsWith('#!/usr/bin/env node\n'));
     assert.deepEqual(pkg.dependencies ?? {}, {});
   });

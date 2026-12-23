@@ -17,19 +17,19 @@ function tryCommit(repo, message) {
 
 describe('selfCommand', () => {
   test('node + script path', () => {
-    const cmd = selfCommand({ execPath: '/usr/bin/node', cliPath: '/opt/envkeeper/bin/envkeeper.js' });
-    assert.equal(cmd, '"/usr/bin/node" "/opt/envkeeper/bin/envkeeper.js"');
+    const cmd = selfCommand({ execPath: '/usr/bin/node', cliPath: '/opt/hushpoint/bin/hushpoint.js' });
+    assert.equal(cmd, '"/usr/bin/node" "/opt/hushpoint/bin/hushpoint.js"');
   });
   test('compiled single binary', () => {
-    assert.equal(selfCommand({ execPath: '/usr/local/bin/envkeeper', cliPath: null }), '"/usr/local/bin/envkeeper"');
-    assert.equal(selfCommand({ execPath: '/usr/local/bin/envkeeper', cliPath: '/$bunfs/root/x' }), '"/usr/local/bin/envkeeper"');
+    assert.equal(selfCommand({ execPath: '/usr/local/bin/hushpoint', cliPath: null }), '"/usr/local/bin/hushpoint"');
+    assert.equal(selfCommand({ execPath: '/usr/local/bin/hushpoint', cliPath: '/$bunfs/root/x' }), '"/usr/local/bin/hushpoint"');
   });
   test('npx cache paths fall back to npx', () => {
-    const cmd = selfCommand({ execPath: '/usr/bin/node', cliPath: '/home/u/.npm/_npx/abc/node_modules/envkeeper/bin/envkeeper.js' });
+    const cmd = selfCommand({ execPath: '/usr/bin/node', cliPath: '/home/u/.npm/_npx/abc/node_modules/hushpoint/bin/hushpoint.js' });
     assert.match(cmd, /^npx --yes github:/);
   });
   test('special characters are quoted for sh', () => {
-    assert.equal(selfCommand({ execPath: '/opt/my "tools"/envkeeper', cliPath: null }), '"/opt/my \\"tools\\"/envkeeper"');
+    assert.equal(selfCommand({ execPath: '/opt/my "tools"/hushpoint', cliPath: null }), '"/opt/my \\"tools\\"/hushpoint"');
   });
   test('script content', () => {
     const script = hookScript('"x"');
@@ -60,7 +60,7 @@ describe('hook install / uninstall (end to end with git commit)', () => {
     const blocked = tryCommit(repo, 'leak');
     assert.notEqual(blocked.code, 0);
     assert.match(blocked.output, /npm access token/);
-    assert.match(blocked.output, /Commit blocked by envkeeper/);
+    assert.match(blocked.output, /Commit blocked by hushpoint/);
 
     r = runCli(['hook', 'uninstall'], { cwd: repo });
     assert.equal(r.code, 0);

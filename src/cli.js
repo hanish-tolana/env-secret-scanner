@@ -12,7 +12,7 @@ import { VERSION } from './version.js';
 
 const COMMANDS = {
   check: {
-    usage: 'envkeeper check [--env <file>] [--example <file>] [--strict]',
+    usage: 'hushpoint check [--env <file>] [--example <file>] [--strict]',
     summary: 'Compare .env with .env.example',
     details: [
       'Reports keys missing from .env, keys not documented in the example, empty values',
@@ -27,7 +27,7 @@ const COMMANDS = {
     flags: ['strict'],
   },
   scan: {
-    usage: 'envkeeper scan [paths...] [--staged] [--strict]',
+    usage: 'hushpoint scan [paths...] [--staged] [--strict]',
     summary: 'Find secrets in files or in staged changes',
     details: [
       'Without paths, scans the files git knows about (tracked or not ignored), or every',
@@ -37,8 +37,8 @@ const COMMANDS = {
       '  --staged   scan exactly what will be committed (use in a pre-commit hook)',
       '  --strict   also exit with 1 when there are only warnings',
       '',
-      'Silence a false positive with an "envkeeper:allow" comment on that line, or list',
-      'paths in .envkeeperignore (gitignore syntax).',
+      'Silence a false positive with an "hushpoint:allow" comment on that line, or list',
+      'paths in .hushpointignore (gitignore syntax).',
       'Symbolic links are not followed, unless you name them.',
     ],
     values: [],
@@ -46,7 +46,7 @@ const COMMANDS = {
     positionals: true,
   },
   init: {
-    usage: 'envkeeper init [--from <file>] [--out <file>] [--keep-defaults] [--force]',
+    usage: 'hushpoint init [--from <file>] [--out <file>] [--keep-defaults] [--force]',
     summary: 'Create .env.example from .env without the secrets',
     details: [
       'Copies keys, order and comments; removes values.',
@@ -60,7 +60,7 @@ const COMMANDS = {
     flags: ['keep-defaults', 'force'],
   },
   hook: {
-    usage: 'envkeeper hook install [--force] | envkeeper hook uninstall',
+    usage: 'hushpoint hook install [--force] | hushpoint hook uninstall',
     summary: 'Add or remove a git pre-commit hook that runs "scan --staged"',
     details: [
       'The hook blocks a commit when it adds secrets or private .env files.',
@@ -72,14 +72,14 @@ const COMMANDS = {
     positionals: true,
   },
   rules: {
-    usage: 'envkeeper rules',
+    usage: 'hushpoint rules',
     summary: 'List the secret detection rules',
     details: [],
     values: [],
     flags: [],
   },
   help: {
-    usage: 'envkeeper help [command]',
+    usage: 'hushpoint help [command]',
     summary: 'Show help',
     details: [],
     values: [],
@@ -93,7 +93,7 @@ const ALL_VALUE_FLAGS = new Set(Object.values(COMMANDS).flatMap((c) => c.values)
 
 function generalHelp() {
   const lines = [
-    `envkeeper ${VERSION} - keep .env files healthy and secrets out of git`,
+    `hushpoint ${VERSION} - keep .env files healthy and secrets out of git`,
     '',
     'Usage:',
     ...Object.entries(COMMANDS)
@@ -106,7 +106,7 @@ function generalHelp() {
     'Options for every command:',
     '  --json          machine-readable output',
     '  --no-color      plain output (or set NO_COLOR=1)',
-    '  -h, --help      help for a command, e.g. envkeeper check --help',
+    '  -h, --help      help for a command, e.g. hushpoint check --help',
     '  -v, --version   print the version',
     '',
     'Exit codes: 0 = all good, 1 = problems found, 2 = usage error',
@@ -290,7 +290,7 @@ export async function main(argv, io = {}) {
       } else {
         write(formatScan(result, { c }));
         if (failed && opts.staged) {
-          write(c.gray('Commit blocked by envkeeper. To commit anyway (not recommended): git commit --no-verify') + '\n');
+          write(c.gray('Commit blocked by hushpoint. To commit anyway (not recommended): git commit --no-verify') + '\n');
         }
       }
       return failed ? 1 : 0;
@@ -319,7 +319,7 @@ export async function main(argv, io = {}) {
       } else {
         const kept = result.kept.length ? `, kept ${result.kept.length} default${result.kept.length === 1 ? '' : 's'}` : '';
         write(`${c.green('✔')} Wrote ${out}` + c.gray(` (${result.keys} keys${kept})`) + '\n');
-        write(c.gray(`Tip: put "# required" above keys that must have a value; envkeeper check will enforce it.`) + '\n');
+        write(c.gray(`Tip: put "# required" above keys that must have a value; hushpoint check will enforce it.`) + '\n');
       }
       return 0;
     }
@@ -351,10 +351,10 @@ export async function main(argv, io = {}) {
         const shown = path.relative(cwd, result.path) || result.path;
         if (opts.json) json({ command, action, ok: true, path: result.path, removed: result.removed, restored: result.restored });
         else if (result.removed) {
-          write(`${c.green('✔')} Removed envkeeper's pre-commit hook (${shown})\n`);
+          write(`${c.green('✔')} Removed hushpoint's pre-commit hook (${shown})\n`);
           if (result.restored) write(c.gray('  Your previous pre-commit hook was restored.') + '\n');
         } else {
-          write(`No envkeeper hook found at ${shown}; nothing to do.\n`);
+          write(`No hushpoint hook found at ${shown}; nothing to do.\n`);
         }
         return 0;
       }
@@ -372,14 +372,14 @@ export async function main(argv, io = {}) {
     }
   } catch (err) {
     if (err instanceof UsageError) return usageError(err, stderr);
-    stderr.write(`envkeeper: ${err && err.message ? err.message : err}\n`);
+    stderr.write(`hushpoint: ${err && err.message ? err.message : err}\n`);
     return 2;
   }
   return 2;
 }
 
 function usageError(err, stderr) {
-  stderr.write(`envkeeper: ${err.message}\nRun "envkeeper --help" for usage.\n`);
+  stderr.write(`hushpoint: ${err.message}\nRun "hushpoint --help" for usage.\n`);
   return 2;
 }
 

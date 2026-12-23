@@ -5,16 +5,23 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
-  <title>envkeeper: .env checker and secret scanner CLI (keep API keys out of git)</title>
-  <meta name="description" content="Free, open-source .env checker and secret scanner with zero dependencies. It validates .env against .env.example, finds API keys and passwords before you commit them with a pre-commit hook, and writes a safe example file. Try it in your browser.">
-  <link rel="canonical" href="https://hanish-tolana.github.io/envkeeper/">
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="envkeeper">
-  <meta property="og:title" content="envkeeper: .env checker and secret scanner CLI (keep API keys out of git)">
-  <meta property="og:description" content="Free, open-source .env checker and secret scanner with zero dependencies. It validates .env against .env.example, finds API keys and passwords before you commit them with a pre-commit hook, and writes a safe example file. Try it in your browser.">
-  <meta property="og:url" content="https://hanish-tolana.github.io/envkeeper/">
-  <meta property="og:image" content="https://hanish-tolana.github.io/envkeeper/media/explainer-poster.jpg">
-  <meta name="twitter:card" content="summary_large_image">
+  <!-- search -->
+    <title>.env Checker &amp; Secret Scanner CLI, Free | Hushpoint</title>
+    <meta name="description" content="Find API keys and passwords before you commit them, and keep .env in sync with .env.example. Free, zero dependencies, works offline. Try it in your browser." />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+    <link rel="canonical" href="https://hanish-tolana.github.io/env-secret-scanner/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Hushpoint" />
+    <meta property="og:title" content=".env Checker &amp; Secret Scanner CLI, Free | Hushpoint" />
+    <meta property="og:description" content="Find API keys and passwords before you commit them, and keep .env in sync with .env.example. Free, zero dependencies, works offline. Try it in your browser." />
+    <meta property="og:url" content="https://hanish-tolana.github.io/env-secret-scanner/" />
+    <meta property="og:image" content="https://hanish-tolana.github.io/env-secret-scanner/media/share.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Hushpoint: .env Checker &amp; Secret Scanner" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://hanish-tolana.github.io/env-secret-scanner/#site","name":"Hushpoint","alternateName":".env Checker & Secret Scanner","url":"https://hanish-tolana.github.io/env-secret-scanner/"},{"@type":"SoftwareApplication","@id":"https://hanish-tolana.github.io/env-secret-scanner/#app","name":"Hushpoint","alternateName":"Hushpoint: .env Checker & Secret Scanner","url":"https://hanish-tolana.github.io/env-secret-scanner/","description":"Find API keys and passwords before you commit them, and keep .env in sync with .env.example. Free, zero dependencies, works offline. Try it in your browser.","applicationCategory":"DeveloperApplication","operatingSystem":"Windows, macOS, Linux","softwareVersion":"2.0.0","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"license":"https://opensource.org/license/mit","image":"https://hanish-tolana.github.io/env-secret-scanner/media/share.jpg","featureList":["Compare .env with .env.example","Scan files and staged changes for API keys and passwords","Git pre-commit hook","Write a safe .env.example from .env","JSON output and exit codes for CI","Zero dependencies; standalone programs for Windows, Mac and Linux"],"sameAs":"https://github.com/hanish-tolana/env-secret-scanner","downloadUrl":["https://github.com/hanish-tolana/env-secret-scanner/releases/latest/download/hushpoint-windows-x64.exe","https://github.com/hanish-tolana/env-secret-scanner/releases/latest/download/hushpoint-macos-arm64","https://github.com/hanish-tolana/env-secret-scanner/releases/latest/download/hushpoint-macos-x64","https://github.com/hanish-tolana/env-secret-scanner/releases/latest/download/hushpoint-linux-x64","https://github.com/hanish-tolana/env-secret-scanner/releases/latest/download/hushpoint-linux-arm64"],"author":{"@type":"Person","name":"hanish-tolana","url":"https://github.com/hanish-tolana"}},{"@type":"VideoObject","@id":"https://hanish-tolana.github.io/env-secret-scanner/#video","name":"Hushpoint: .env Checker & Secret Scanner","description":"Find API keys and passwords before you commit them, and keep .env in sync with .env.example. Free, zero dependencies, works offline. Try it in your browser.","thumbnailUrl":"https://hanish-tolana.github.io/env-secret-scanner/media/explainer-poster.jpg","contentUrl":"https://hanish-tolana.github.io/env-secret-scanner/media/explainer.mp4","uploadDate":"2026-12-23T00:00:00Z","duration":"PT48S","transcript":"You paste an API key into your code to test something. One push later, anyone on the internet can read it. Hushpoint catches it before it leaves your computer. The check command compares your .env file with the example. It finds missing keys, empty values, and real secrets in the wrong file. Install the git hook once. From then on, a commit that holds a secret is stopped. The init command writes a safe example file, with the real values taken out. The website has free text tools too. Compare two texts, format JSON, or make a strong password. It runs on Windows, Mac and Linux, as a single file. Hushpoint. Free and open source.","inLanguage":"en"},{"@type":"FAQPage","@id":"https://hanish-tolana.github.io/env-secret-scanner/#faq","mainEntity":[{"@type":"Question","name":"Does Hushpoint send my files anywhere?","acceptedAnswer":{"@type":"Answer","text":"No. It only reads files on your machine and never connects to the internet. This page works the same way: the playground runs in your browser and nothing you paste leaves it."}},{"@type":"Question","name":"It flagged something that isn't a secret. What now?","acceptedAnswer":{"@type":"Answer","text":"Add hushpoint:allow in a comment on that line, or list the file in .hushpointignore (same patterns as .gitignore). Obvious placeholders such as changeme, your-key-here or ${TOKEN} are never reported."}},{"@type":"Question","name":"How do I mark a key as required?","acceptedAnswer":{"@type":"Answer","text":"In .env.example, put # required on the line above the key or at the end of its line. hushpoint check then reports an error when that key is empty in .env."}},{"@type":"Question","name":"Is it on the npm registry?","acceptedAnswer":{"@type":"Answer","text":"Not yet. Run it straight from GitHub with npx github:hanish-tolana/env-secret-scanner, install it with npm install --global github:hanish-tolana/env-secret-scanner, or download a standalone program."}}]}]}</script>
+    <!-- /search -->
   <meta name="theme-color" content="#06070b" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#eef0f6" media="(prefers-color-scheme: light)">
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -23,15 +30,17 @@
   <link rel="stylesheet" href="glass.css">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="text-tools.css">
+  <link rel="stylesheet" href="suite.css">
+  <script src="theme.js"></script>
   <script type="module" src="app.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#playground">Skip to the playground</a>
 
   <header class="navbar liquid">
-    <a class="brand" href="#top" aria-label="envkeeper home">
+    <a class="brand" href="#top" aria-label="Hushpoint home">
       <img src="icons/icon-192.png" alt="" width="32" height="32">
-      <span>envkeeper</span>
+      <span>Hushpoint</span>
     </a>
     <nav class="nav-links" aria-label="Sections">
       <a href="#playground">Playground</a>
@@ -42,7 +51,7 @@
       <a href="#faq">FAQ</a>
     </nav>
     <div class="nav-actions">
-      <a class="btn liquid sm" href="https://github.com/hanish-tolana/envkeeper">
+      <a class="btn liquid sm" href="https://github.com/hanish-tolana/env-secret-scanner">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16"/></svg>
         Source
       </a>
@@ -58,14 +67,14 @@
         <p class="lead">One small command-line tool. It checks your <code>.env</code> against <code>.env.example</code>, finds API keys before you commit them, and writes a safe example file for you.</p>
 
         <div class="install glass thin">
-          <div class="segmented install-tabs" role="tablist" aria-label="How to run envkeeper">
+          <div class="segmented install-tabs" role="tablist" aria-label="How to run Hushpoint">
             <button type="button" role="tab" aria-selected="true" data-value="npx">npx</button>
             <button type="button" role="tab" aria-selected="false" data-value="npm">npm</button>
             <button type="button" role="tab" aria-selected="false" data-value="binary">Binary</button>
           </div>
           <div class="install-line">
             <span class="install-prompt" aria-hidden="true">$</span>
-            <code class="install-cmd" id="install-cmd">npx github:hanish-tolana/envkeeper check</code>
+            <code class="install-cmd" id="install-cmd" tabindex="0">npx github:hanish-tolana/env-secret-scanner check</code>
             <a class="btn sm primary install-download" id="install-download" href="#download" hidden>Download</a>
             <button class="btn icon sm liquid copy-btn" type="button" data-copy="#install-cmd" aria-label="Copy command">
               <svg class="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M15 9V6.5A2.5 2.5 0 0 0 12.5 4h-6A2.5 2.5 0 0 0 4 6.5v6A2.5 2.5 0 0 0 6.5 15H9"/></svg>
@@ -91,10 +100,10 @@
             <span class="terminal-title mono">~/shop</span>
             <span class="terminal-tag small">real output</span>
           </div>
-          <pre class="terminal-body" id="hero-term" aria-label="envkeeper running in a terminal"></pre>
+          <pre class="terminal-body" id="hero-term" aria-label="Hushpoint running in a terminal"></pre>
         </div>
         <div class="term-badge liquid tinted pill" id="hero-badge" aria-hidden="true">
-          <span class="term-badge-dot"></span><span class="term-badge-text">envkeeper</span>
+          <span class="term-badge-dot"></span><span class="term-badge-text">Hushpoint</span>
         </div>
       </div>
     </section>
@@ -105,7 +114,7 @@
         <div>
           <p class="eyebrow">New · For everyone</p>
           <h2 class="title" id="tools-teaser-title">Free text tools, no ads.</h2>
-          <p>Compare two texts, remove duplicate lines, count words, change case, find and replace. Like envkeeper, they run in your browser and upload nothing.</p>
+          <p>Compare two texts, remove duplicate lines, count words, change case, find and replace. Like Hushpoint, they run in your browser and upload nothing.</p>
         </div>
         <a class="btn primary lg" href="text-tools.html">Open the text tools</a>
       </div>
@@ -116,7 +125,7 @@
       <div class="section-head">
         <p class="eyebrow">Playground</p>
         <h2 class="title" id="pg-title">Try it on your own files.</h2>
-        <p class="lead">This is the real envkeeper code, running in your browser. Nothing is uploaded and nothing is saved. Paste a file, drop one in, or play with the samples.</p>
+        <p class="lead">This is the real Hushpoint code, running in your browser. Nothing is uploaded and nothing is saved. Paste a file, drop one in, or play with the samples.</p>
       </div>
 
       <div class="pg glass" id="pg" data-mode="check">
@@ -170,7 +179,7 @@
               </svg>
               <div class="result-summary">
                 <p class="result-title" id="result-title" aria-live="polite">&nbsp;</p>
-                <p class="result-cmd mono small" id="result-cmd">$ envkeeper check</p>
+                <p class="result-cmd mono small" id="result-cmd">$ Hushpoint check</p>
               </div>
               <span class="chip exit-chip mono" id="exit-chip">exit 0</span>
             </div>
@@ -228,19 +237,19 @@
       <ol class="steps">
         <li class="step glass" data-reveal="0">
           <span class="step-num">1</span>
-          <code class="step-cmd">envkeeper init</code>
+          <code class="step-cmd">hushpoint init</code>
           <h3>Describe your settings</h3>
           <p>Writes <code>.env.example</code> from your <code>.env</code>: same keys, order and comments, without the secrets.</p>
         </li>
         <li class="step glass" data-reveal="1">
           <span class="step-num">2</span>
-          <code class="step-cmd">envkeeper check</code>
+          <code class="step-cmd">hushpoint check</code>
           <h3>Stay in sync</h3>
           <p>Shows keys that are missing, required but empty, undocumented or defined twice, and lines that won't parse.</p>
         </li>
         <li class="step glass" data-reveal="2">
           <span class="step-num">3</span>
-          <code class="step-cmd">envkeeper hook install</code>
+          <code class="step-cmd">hushpoint hook install</code>
           <h3>Guard every commit</h3>
           <p>Scans exactly what you're about to commit. If it holds a secret or a <code>.env</code> file, the commit stops.</p>
         </li>
@@ -250,7 +259,7 @@
     <!-- ============================================================ features -->
     <section class="section wrap" aria-labelledby="features-title">
       <div class="section-head">
-        <p class="eyebrow">Why envkeeper</p>
+        <p class="eyebrow">Why Hushpoint</p>
         <h2 class="title" id="features-title">Small tool. Fewer bad days.</h2>
       </div>
       <div class="grid-auto features">
@@ -291,14 +300,17 @@
     <section class="section wrap" id="video" aria-labelledby="video-title">
       <div class="section-head">
         <p class="eyebrow">Watch</p>
-        <h2 class="title" id="video-title">See it in 36 seconds.</h2>
+        <h2 class="title" id="video-title">See it in 48 seconds.</h2>
       </div>
-      <div class="glass video-card" data-reveal="0">
-        <video controls playsinline preload="none" poster="media/explainer-poster.jpg" aria-label="Explainer video, captions only, no sound">
-          <source src="media/explainer.mp4" type="video/mp4">
-          Your browser can't play this video. <a href="media/explainer.mp4">Download it</a> instead.
-        </video>
-      </div>
+      <!-- film -->
+          <div class="glass video-card" data-reveal>
+            <video controls playsinline preload="none" poster="media/explainer-poster.jpg" aria-label="Hushpoint explainer video, 48 seconds, with voice-over">
+              <source src="media/explainer.mp4" type="video/mp4" />
+              <track kind="captions" src="media/explainer.vtt" srclang="en" label="English" />
+            </video>
+          </div>
+          <details class="transcript"><summary>Read what the video says</summary><p>You paste an API key into your code to test something. One push later, anyone on the internet can read it. Hushpoint catches it before it leaves your computer. The check command compares your .env file with the example. It finds missing keys, empty values, and real secrets in the wrong file. Install the git hook once. From then on, a commit that holds a secret is stopped. The init command writes a safe example file, with the real values taken out. The website has free text tools too. Compare two texts, format JSON, or make a strong password. It runs on Windows, Mac and Linux, as a single file. Hushpoint. Free and open source.</p></details>
+          <!-- /film -->
     </section>
 
     <!-- ============================================================ rules -->
@@ -317,7 +329,7 @@
       </div>
       <ul class="rules" id="rules-list"></ul>
       <p class="rules-empty muted" id="rules-empty" hidden>No rule matches that.</p>
-      <p class="small subtle rules-foot">A false positive? Add <code>envkeeper:allow</code> in a comment on that line, or list the file in <code>.envkeeperignore</code>.</p>
+      <p class="small subtle rules-foot">A false positive? Add <code>hushpoint:allow</code> in a comment on that line, or list the file in <code>.hushpointignore</code>.</p>
     </section>
 
     <!-- ============================================================ CI and hooks -->
@@ -339,8 +351,8 @@
             <svg class="i-done" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
           </button>
         </div>
-        <p class="snippet-file mono small" id="snippet-file">.github/workflows/envkeeper.yml</p>
-        <pre class="snippet"><code id="snippet-code"></code></pre>
+        <p class="snippet-file mono small" id="snippet-file">.github/workflows/hushpoint.yml</p>
+        <pre class="snippet" tabindex="0" aria-label="Snippet"><code id="snippet-code"></code></pre>
       </div>
     </section>
 
@@ -349,70 +361,83 @@
       <div class="section-head">
         <p class="eyebrow">Download</p>
         <h2 class="title" id="dl-title">No Node.js? Get a standalone program.</h2>
-        <p class="lead">One file, no installer. Put it somewhere on your <code>PATH</code> and run <code>envkeeper --help</code>.</p>
+        <p class="lead">One file, no installer. Put it somewhere on your <code>PATH</code> and run <code>hushpoint --help</code>.</p>
       </div>
       <div class="downloads" id="downloads">
-        <a class="glass dl" data-os="windows-x64" href="https://github.com/hanish-tolana/envkeeper/releases/latest/download/envkeeper-windows-x64.exe" data-tilt="3" data-reveal="0">
+        <a class="glass dl" data-os="windows-x64" href="https://github.com/hanish-tolana/env-secret-scanner/releases/latest/download/hushpoint-windows-x64.exe" data-tilt="3" data-reveal="0">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2.5"/><path d="M8 20h8M12 16v4"/></svg>
           <span class="dl-os">Windows</span>
           <span class="dl-arch small muted">64-bit</span>
-          <span class="dl-file mono small">envkeeper-windows-x64.exe</span>
+          <span class="dl-file mono small">hushpoint-windows-x64.exe</span>
           <span class="chip accent dl-rec" hidden>For this device</span>
         </a>
-        <a class="glass dl" data-os="macos-arm64" href="https://github.com/hanish-tolana/envkeeper/releases/latest/download/envkeeper-macos-arm64" data-tilt="3" data-reveal="1">
+        <a class="glass dl" data-os="macos-arm64" href="https://github.com/hanish-tolana/env-secret-scanner/releases/latest/download/hushpoint-macos-arm64" data-tilt="3" data-reveal="1">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="11" rx="2"/><path d="M2 19h20"/></svg>
           <span class="dl-os">macOS</span>
           <span class="dl-arch small muted">Apple silicon (M1 and later)</span>
-          <span class="dl-file mono small">envkeeper-macos-arm64</span>
+          <span class="dl-file mono small">hushpoint-macos-arm64</span>
           <span class="chip accent dl-rec" hidden>For this device</span>
         </a>
-        <a class="glass dl" data-os="macos-x64" href="https://github.com/hanish-tolana/envkeeper/releases/latest/download/envkeeper-macos-x64" data-tilt="3" data-reveal="2">
+        <a class="glass dl" data-os="macos-x64" href="https://github.com/hanish-tolana/env-secret-scanner/releases/latest/download/hushpoint-macos-x64" data-tilt="3" data-reveal="2">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="11" rx="2"/><path d="M2 19h20"/></svg>
           <span class="dl-os">macOS</span>
           <span class="dl-arch small muted">Intel</span>
-          <span class="dl-file mono small">envkeeper-macos-x64</span>
+          <span class="dl-file mono small">hushpoint-macos-x64</span>
           <span class="chip accent dl-rec" hidden>For this device</span>
         </a>
-        <a class="glass dl" data-os="linux-x64" href="https://github.com/hanish-tolana/envkeeper/releases/latest/download/envkeeper-linux-x64" data-tilt="3" data-reveal="3">
+        <a class="glass dl" data-os="linux-x64" href="https://github.com/hanish-tolana/env-secret-scanner/releases/latest/download/hushpoint-linux-x64" data-tilt="3" data-reveal="3">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9l3 3-3 3M12.5 15H17"/></svg>
           <span class="dl-os">Linux</span>
           <span class="dl-arch small muted">x64</span>
-          <span class="dl-file mono small">envkeeper-linux-x64</span>
+          <span class="dl-file mono small">hushpoint-linux-x64</span>
           <span class="chip accent dl-rec" hidden>For this device</span>
         </a>
-        <a class="glass dl" data-os="linux-arm64" href="https://github.com/hanish-tolana/envkeeper/releases/latest/download/envkeeper-linux-arm64" data-tilt="3" data-reveal="4">
+        <a class="glass dl" data-os="linux-arm64" href="https://github.com/hanish-tolana/env-secret-scanner/releases/latest/download/hushpoint-linux-arm64" data-tilt="3" data-reveal="4">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9l3 3-3 3M12.5 15H17"/></svg>
           <span class="dl-os">Linux</span>
           <span class="dl-arch small muted">ARM64</span>
-          <span class="dl-file mono small">envkeeper-linux-arm64</span>
+          <span class="dl-file mono small">hushpoint-linux-arm64</span>
           <span class="chip accent dl-rec" hidden>For this device</span>
         </a>
       </div>
-      <p class="small subtle dl-foot">Every <a href="https://github.com/hanish-tolana/envkeeper/releases/latest">release</a> includes <code>SHA256SUMS.txt</code>, so you can check that a download is intact. With Node.js 18 or newer you can skip the download and use <code>npx</code>.</p>
+      <p class="small subtle dl-foot">Every <a href="https://github.com/hanish-tolana/env-secret-scanner/releases/latest">release</a> includes <code>SHA256SUMS.txt</code>, so you can check that a download is intact. With Node.js 18 or newer you can skip the download and use <code>npx</code>.</p>
     </section>
 
     <!-- ============================================================ FAQ -->
-    <section class="section wrap" id="faq" aria-labelledby="faq-title">
+    <!-- guides -->
+      <section class="section wrap" id="guides" aria-labelledby="guides-title">
+        <div class="section-head">
+          <p class="eyebrow">Guides</p>
+          <h2 class="title" id="guides-title">How to</h2>
+        </div>
+        <div class="guide-cards">
+          <a class="glass guide-card" href="guides/committed-api-key-to-git.html"><h3>I committed an API key</h3><p>You pushed a secret to GitHub. Revoke it first, then clean up: the right order, the commands to remove it from history, and how to stop it happening again.</p></a>
+          <a class="glass guide-card" href="guides/env-vs-env-example.html"><h3>Keep .env and .env.example in sync</h3><p>What belongs in .env and what in .env.example, why they drift apart, and how to check them on every commit and in CI with one small command.</p></a>
+        </div>
+      </section>
+      <!-- /guides -->
+
+      <section class="section wrap" id="faq" aria-labelledby="faq-title">
       <div class="section-head">
         <p class="eyebrow">FAQ</p>
         <h2 class="title" id="faq-title">Questions</h2>
       </div>
       <div class="faq">
         <details class="glass">
-          <summary>Does envkeeper send my files anywhere?</summary>
+          <summary>Does Hushpoint send my files anywhere?</summary>
           <p>No. It only reads files on your machine and never connects to the internet. This page works the same way: the playground runs in your browser and nothing you paste leaves it.</p>
         </details>
         <details class="glass">
           <summary>It flagged something that isn't a secret. What now?</summary>
-          <p>Add <code>envkeeper:allow</code> in a comment on that line, or list the file in <code>.envkeeperignore</code> (same patterns as <code>.gitignore</code>). Obvious placeholders such as <code>changeme</code>, <code>your-key-here</code> or <code>${TOKEN}</code> are never reported.</p>
+          <p>Add <code>hushpoint:allow</code> in a comment on that line, or list the file in <code>.hushpointignore</code> (same patterns as <code>.gitignore</code>). Obvious placeholders such as <code>changeme</code>, <code>your-key-here</code> or <code>${TOKEN}</code> are never reported.</p>
         </details>
         <details class="glass">
           <summary>How do I mark a key as required?</summary>
-          <p>In <code>.env.example</code>, put <code># required</code> on the line above the key or at the end of its line. <code>envkeeper check</code> then reports an error when that key is empty in <code>.env</code>.</p>
+          <p>In <code>.env.example</code>, put <code># required</code> on the line above the key or at the end of its line. <code>hushpoint check</code> then reports an error when that key is empty in <code>.env</code>.</p>
         </details>
         <details class="glass">
           <summary>Is it on the npm registry?</summary>
-          <p>Not yet. Run it straight from GitHub with <code>npx github:hanish-tolana/envkeeper</code>, install it with <code>npm install --global github:hanish-tolana/envkeeper</code>, or download a standalone program.</p>
+          <p>Not yet. Run it straight from GitHub with <code>npx github:hanish-tolana/env-secret-scanner</code>, install it with <code>npm install --global github:hanish-tolana/env-secret-scanner</code>, or download a standalone program.</p>
         </details>
         <details class="glass">
           <summary>Windows or macOS warns me when I open the program.</summary>
@@ -420,7 +445,7 @@
         </details>
         <details class="glass">
           <summary>I already use Husky or another hook manager.</summary>
-          <p>That works. Call <code>envkeeper scan --staged</code> from its pre-commit step. If you run <code>hook install</code> and a pre-commit hook already exists, envkeeper leaves it alone and shows the line to add.</p>
+          <p>That works. Call <code>hushpoint scan --staged</code> from its pre-commit step. If you run <code>hook install</code> and a pre-commit hook already exists, Hushpoint leaves it alone and shows the line to add.</p>
         </details>
       </div>
     </section>
@@ -429,14 +454,14 @@
   <footer class="site-footer glass wrap">
     <a class="brand" href="#top">
       <img src="icons/icon-192.png" alt="" width="32" height="32">
-      <span>envkeeper</span>
+      <span>Hushpoint</span>
     </a>
     <p class="footer-note">Free and open source under the MIT license. No tracking on this page.</p>
     <nav class="footer-links" aria-label="Project links">
       <a href="text-tools.html">Text tools</a>
-      <a href="https://github.com/hanish-tolana/envkeeper">Source code</a>
-      <a href="https://github.com/hanish-tolana/envkeeper/releases/latest">Releases</a>
-      <a href="https://github.com/hanish-tolana/envkeeper/issues">Report a problem</a>
+      <a href="https://github.com/hanish-tolana/env-secret-scanner">Source code</a>
+      <a href="https://github.com/hanish-tolana/env-secret-scanner/releases/latest">Releases</a>
+      <a href="https://github.com/hanish-tolana/env-secret-scanner/issues">Report a problem</a>
     </nav>
   </footer>
 </body>

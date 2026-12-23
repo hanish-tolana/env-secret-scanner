@@ -25,7 +25,7 @@ const pad = (s, n) => s + ' '.repeat(Math.max(0, n - s.length));
 
 export function formatCheck(result, { envPath, examplePath, c }) {
   const out = [];
-  out.push(c.bold(`envkeeper check`) + c.gray(`  ${envPath} vs ${examplePath}`));
+  out.push(c.bold(`hushpoint check`) + c.gray(`  ${envPath} vs ${examplePath}`));
   out.push('');
   const all = [...result.errors, ...result.warnings];
   if (!all.length) {
@@ -90,8 +90,8 @@ export function formatScan(result, { c }) {
 
   if (result.findings.length) {
     out.push('');
-    out.push(c.gray('Remove the secret, or if it is a false positive add "envkeeper:allow" in a comment'));
-    out.push(c.gray('on that line, or list the file in .envkeeperignore.'));
+    out.push(c.gray('Remove the secret, or if it is a false positive add "hushpoint:allow" in a comment'));
+    out.push(c.gray('on that line, or list the file in .hushpointignore.'));
   }
   if (result.skipped.length) {
     out.push(c.gray(`Skipped ${plural(result.skipped.length, 'file')} (binary or larger than 1 MB).`));

@@ -2,7 +2,8 @@
 // Nothing is saved and nothing is sent anywhere.
 
 import { capsule, haptic, initFx, initSegmented } from './fx.js';
-import { diffLines, diffStats, cleanLines, changeCase, countText, duration, topWords, findReplace } from './texttools.js';
+import { diffLines, diffStats, cleanLines, changeCase, countText, duration, topWords, findReplace, convertText, makePassword, makeUuid, makeKey } from './texttools.js';
+import { initSuite } from './suite.js';
 
 initFx();
 document.documentElement.classList.remove('no-js');
@@ -20,7 +21,7 @@ const debounce = (fn, ms = 120) => {
 
 // ---------------------------------------------------------------- tabs
 
-const SINGLE = ['lines', 'case', 'count', 'replace'];
+const SINGLE = ['lines', 'case', 'count', 'replace', 'convert', 'make'];
 let tool = 'compare';
 
 function showTool(next) {
@@ -30,6 +31,8 @@ function showTool(next) {
   $('panel-single').hidden = next === 'compare';
   for (const name of SINGLE) $(`panel-${name}`).hidden = name !== next;
   $('out-wrap').hidden = next === 'count';
+  $('src-wrap').hidden = next === 'make';
+  $('out-reuse').hidden = next === 'make';
   if (next === 'compare') runCompare();
   else runSingle();
   if (history.replaceState) history.replaceState(null, '', `#${next}`);
@@ -146,6 +149,8 @@ $('cmp-swap').addEventListener('click', () => {
 // ---------------------------------------------------------------- one-text tools
 
 let caseStyle = 'sentence';
+let convertKind = 'json-pretty';
+let makeKind = 'password';
 
 function runSingle() {
   const text = $('src').value;
@@ -180,6 +185,19 @@ function runSingle() {
       result = r.text;
       summary.textContent = $('rp-find').value === '' ? '' : r.count ? `${plural(r.count, 'match', 'matches')} replaced.` : 'No matches.';
     }
+  } else if (tool === 'convert') {
+    const r = convertText(text, convertKind);
+    result = r.text;
+    summary.textContent = r.error || '';
+  } else if (tool === 'make') {
+    $('mk-options').hidden = makeKind !== 'password';
+    if (makeKind === 'uuid') result = makeUuid();
+    else if (makeKind === 'key') result = makeKey();
+    if (makeKind === 'password') {
+      const r = makePassword({ length: Number($('mk-length').value), symbols: $('mk-symbols').checked, digits: $('mk-digits').checked, clear: $('mk-clear').checked });
+      result = r.text;
+      summary.textContent = `${r.bits >= 100 ? 'Very strong' : r.bits >= 70 ? 'Strong' : 'Fair, longer is better'}. Keep it in a password manager.`;
+    } else summary.textContent = makeKind === 'key' ? '32 random bytes, for session secrets and signing keys.' : 'Random (version 4).';
   } else if (tool === 'count') {
     const c = countText(text);
     $('ct-words').textContent = c.words.toLocaleString();
@@ -213,27 +231,39 @@ for (const id of ['ln-dedupe', 'ln-nocase', 'ln-empty', 'ln-trim', 'ln-reverse',
   $(id).addEventListener('change', runSingle);
 }
 
-const styles = [...$('case-styles').querySelectorAll('button')];
-function pickStyle(btn, focus = false) {
-  caseStyle = btn.dataset.style;
-  for (const b of styles) {
-    b.setAttribute('aria-checked', String(b === btn));
-    b.tabIndex = b === btn ? 0 : -1;
-  }
-  if (focus) btn.focus();
-  runSingle();
+/** A row of choices where one is on. Arrow keys move between them. */
+function choices(host, onPick) {
+  const all = [...host.querySelectorAll('button')];
+  const pick = (btn, focus = false) => {
+    for (const b of all) {
+      b.setAttribute('aria-checked', String(b === btn));
+      b.tabIndex = b === btn ? 0 : -1;
+    }
+    if (focus) btn.focus();
+    onPick(btn.dataset.style || btn.dataset.kind);
+    runSingle();
+  };
+  all.forEach((b, i) => (b.tabIndex = i ? -1 : 0));
+  host.addEventListener('click', (e) => {
+    const b = e.target instanceof Element ? e.target.closest('button') : null;
+    if (b) pick(b);
+  });
+  host.addEventListener('keydown', (e) => {
+    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+    if (!step) return;
+    const i = all.findIndex((b) => b.getAttribute('aria-checked') === 'true');
+    pick(all[(i + step + all.length) % all.length], true);
+    e.preventDefault();
+  });
 }
-pickStyle(styles[0]);
-$('case-styles').addEventListener('click', (e) => {
-  const b = e.target instanceof Element ? e.target.closest('button') : null;
-  if (b) pickStyle(b);
-});
-$('case-styles').addEventListener('keydown', (e) => {
-  const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
-  if (!step) return;
-  const i = styles.findIndex((b) => b.getAttribute('aria-checked') === 'true');
-  pickStyle(styles[(i + step + styles.length) % styles.length], true);
-  e.preventDefault();
+choices($('case-styles'), (v) => (caseStyle = v));
+choices($('convert-kinds'), (v) => (convertKind = v));
+choices($('make-kinds'), (v) => (makeKind = v));
+$('mk-length').addEventListener('input', singleSoon);
+for (const id of ['mk-symbols', 'mk-digits', 'mk-clear']) $(id).addEventListener('change', runSingle);
+$('mk-again').addEventListener('click', () => {
+  runSingle();
+  haptic();
 });
 
 // ---------------------------------------------------------------- result actions
@@ -254,7 +284,7 @@ $('out-save').addEventListener('click', () => {
   const url = URL.createObjectURL(new Blob([$('out').value], { type: 'text/plain;charset=utf-8' }));
   const a = document.createElement('a');
   a.href = url;
-  a.download = `${tool === 'lines' ? 'clean-lines' : tool === 'case' ? 'changed-case' : 'replaced'}.txt`;
+  a.download = tool === 'convert' && convertKind.startsWith('json') ? 'formatted.json' : `${{ lines: 'clean-lines', case: 'changed-case', convert: 'converted', make: makeKind }[tool] || 'replaced'}.txt`;
   document.body.append(a);
   a.click();
   a.remove();
@@ -279,3 +309,17 @@ function openFromHash() {
 }
 if (!openFromHash()) showTool('compare');
 addEventListener('hashchange', openFromHash);
+
+initSuite({
+  id: 'hushpoint',
+  commands: [
+    ...[...$('tt-tabs').querySelectorAll('button')].map((b) => ({ group: 'Text tools', label: b.textContent, words: { convert: 'json base64 url encode decode format', make: 'password uuid generator random secret', compare: 'diff', lines: 'duplicate sort list' }[b.dataset.value], run: () => b.click() })),
+    { label: 'Copy the result', when: () => !$('out').closest('[hidden]') && $('out').value !== '', run: () => $('out-copy').click() },
+    { label: '.env checker and secret scanner', hint: 'The main page', words: 'home', run: () => location.assign('./') },
+  ],
+});
+
+// Offline support: the pages open without internet after the first visit.
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}

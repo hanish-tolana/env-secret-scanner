@@ -16,5 +16,5 @@ const files = fs
   .map((f) => path.join('test', f));
 
 const res = spawnSync(process.execPath, ['--test', ...process.argv.slice(2), ...files], { cwd: ROOT, stdio: 'inherit' });
-if (res.error) console.error(`envkeeper tests: ${res.error.message}`);
+if (res.error) console.error(`hushpoint tests: ${res.error.message}`);
 process.exitCode = res.status ?? 1;

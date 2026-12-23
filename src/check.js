@@ -16,7 +16,7 @@ export function checkEnv({ envText, exampleText, envPath = '.env', examplePath =
 
   if (exampleText == null) {
     push('error', 'example-missing', examplePath, 0, null,
-      `${examplePath} not found. Create one from your .env with: envkeeper init`);
+      `${examplePath} not found. Create one from your .env with: hushpoint init`);
   }
   if (envText == null) {
     push('error', 'env-missing', envPath, 0, null,

@@ -1,8 +1,9 @@
-// envkeeper website: hero terminal, playground, rules, snippets and downloads.
-// The playground imports the real envkeeper modules (copied to lib/src by `npm run site`),
+// hushpoint website: hero terminal, playground, rules, snippets and downloads.
+// The playground imports the real hushpoint modules (copied to lib/src by `npm run site`),
 // so what you see here is exactly what the command-line tool reports. Nothing leaves the page.
 
 import { capsule, countUp, haptic, initFx, initSegmented, reducedMotion, viewTransition } from './fx.js';
+import { initSuite } from './suite.js';
 import { Editor, commentFor, highlightLine, secretEnd } from './editor.js';
 import { ansiLines, esc, jsonToHtml } from './term.js';
 import { checkSample, initSample, scanSamples } from './samples.js';
@@ -77,8 +78,8 @@ async function detectSystem() {
 }
 
 const INSTALL = {
-  npx: { cmd: 'npx github:hanish-tolana/envkeeper check', note: 'Needs Node.js 18 or newer. Nothing to install.' },
-  npm: { cmd: 'npm install --global github:hanish-tolana/envkeeper', note: 'Installs the envkeeper command for every project.' },
+  npx: { cmd: 'npx github:hanish-tolana/env-secret-scanner check', note: 'Needs Node.js 18 or newer. Nothing to install.' },
+  npm: { cmd: 'npm install --global github:hanish-tolana/env-secret-scanner', note: 'Installs the hushpoint command for every project.' },
   binary: { cmd: '', note: 'A standalone program for your system. No Node.js needed.' },
 };
 
@@ -113,22 +114,22 @@ function heroSteps() {
   const findings = scanText(config.text, { path: config.name });
   return [
     {
-      cmd: 'envkeeper check',
+      cmd: 'hushpoint check',
       out: formatCheck(check, { envPath: '.env', examplePath: '.env.example', c: ansi }),
       badge: { tone: 'danger', text: `${plural(check.errors.length, 'error')} · exit 1` },
     },
     {
-      cmd: 'envkeeper hook install',
+      cmd: 'hushpoint hook install',
       out:
         `${ansi.green('✔')} Installed pre-commit hook: .git/hooks/pre-commit\n` +
-        ansi.gray('  Every commit now runs: "/usr/local/bin/envkeeper" scan --staged') + '\n',
+        ansi.gray('  Every commit now runs: "/usr/local/bin/hushpoint" scan --staged') + '\n',
       badge: { tone: 'ok', text: 'Hook installed' },
     },
     {
       cmd: 'git commit -m "Add payments"',
       out:
         formatScan({ findings, problems: [], skipped: [], filesScanned: 1 }, { c: ansi }) +
-        ansi.gray('Commit blocked by envkeeper. To commit anyway (not recommended): git commit --no-verify') + '\n',
+        ansi.gray('Commit blocked by hushpoint. To commit anyway (not recommended): git commit --no-verify') + '\n',
       badge: { tone: 'danger', text: 'Commit blocked' },
     },
   ];
@@ -451,12 +452,12 @@ function scanFixes(f) {
     {
       label: 'Allow',
       done: `Marked ${file.name}:${f.line} as allowed`,
-      run: edit((l) => `${l}  ${commentFor(file.name)} envkeeper:allow`),
+      run: edit((l) => `${l}  ${commentFor(file.name)} hushpoint:allow`),
     },
   ];
 }
 
-/* ---- running envkeeper */
+/* ---- running hushpoint */
 
 function runCheck() {
   const envText = ed.checkEnv.value;
@@ -483,7 +484,7 @@ function runCheck() {
     counts: { errors: r.errors.length, warnings: r.warnings.length },
     okText: `<code>.env</code> matches <code>.env.example</code>`,
     okSub: plural(r.keys, 'key') + ' checked',
-    cmd: `$ envkeeper check${state.strict ? ' --strict' : ''}`,
+    cmd: `$ hushpoint check${state.strict ? ' --strict' : ''}`,
     items: issues.map((i) => ({
       id: `${i.code}|${i.file}|${i.key ?? ''}|${i.message}`,
       level: i.level,
@@ -534,7 +535,7 @@ function runScan() {
     counts: { secrets: all.length, files },
     okText: 'No secrets found',
     okSub: `${plural(state.files.length, 'file')} scanned`,
-    cmd: `$ envkeeper scan ${state.files.map((f) => f.name || 'untitled').join(' ')}`,
+    cmd: `$ hushpoint scan ${state.files.map((f) => f.name || 'untitled').join(' ')}`,
     items: all.map((f) => ({
       id: `${f.fileIndex}|${f.line}|${f.column}|${f.rule}`,
       level: 'error',
@@ -570,11 +571,11 @@ function runInit() {
     failed: false,
     tone: source.trim() ? 'ok' : 'idle',
     counts: { keys: r.keys, kept: r.kept.length },
-    cmd: `$ envkeeper init${state.keep ? ' --keep-defaults' : ''}`,
+    cmd: `$ hushpoint init${state.keep ? ' --keep-defaults' : ''}`,
     items: [],
     term:
       `${ansi.green('✔')} Wrote .env.example` + ansi.gray(` (${r.keys} keys${kept})`) + '\n' +
-      ansi.gray('Tip: put "# required" above keys that must have a value; envkeeper check will enforce it.') + '\n',
+      ansi.gray('Tip: put "# required" above keys that must have a value; hushpoint check will enforce it.') + '\n',
     json: { command: 'init', ok: true, from: '.env', out: '.env.example', keys: r.keys, keptDefaults: r.kept },
   };
 }
@@ -811,11 +812,11 @@ update(false);
 
 const SNIPPETS = {
   actions: {
-    file: '.github/workflows/envkeeper.yml',
-    code: `name: envkeeper
+    file: '.github/workflows/hushpoint.yml',
+    code: `name: hushpoint
 on: [push, pull_request]
 jobs:
-  envkeeper:
+  hushpoint:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -823,34 +824,34 @@ jobs:
         with:
           node-version: lts/*
       - name: Look for secrets
-        run: npx --yes github:hanish-tolana/envkeeper scan
+        run: npx --yes github:hanish-tolana/env-secret-scanner scan
       - name: Example file is valid and has no secrets
-        run: npx --yes github:hanish-tolana/envkeeper check --env .env.example --example .env.example
+        run: npx --yes github:hanish-tolana/env-secret-scanner check --env .env.example --example .env.example
 `,
   },
   hook: {
     file: 'Terminal, in your repository',
     code: `# Every commit is scanned from now on
-npx --yes github:hanish-tolana/envkeeper hook install
+npx --yes github:hanish-tolana/env-secret-scanner hook install
 
 # Or with the standalone program
-envkeeper hook install
+hushpoint hook install
 
 # To remove it again
-envkeeper hook uninstall
+hushpoint hook uninstall
 `,
   },
   husky: {
     file: '.husky/pre-commit',
-    code: `npx --yes github:hanish-tolana/envkeeper scan --staged
+    code: `npx --yes github:hanish-tolana/env-secret-scanner scan --staged
 `,
   },
   lefthook: {
     file: 'lefthook.yml',
     code: `pre-commit:
   commands:
-    envkeeper:
-      run: npx --yes github:hanish-tolana/envkeeper scan --staged
+    hushpoint:
+      run: npx --yes github:hanish-tolana/env-secret-scanner scan --staged
 `,
   },
 };
@@ -868,4 +869,27 @@ envkeeper hook uninstall
   };
   initSegmented($('#snippet-tabs'), show);
   show('actions');
+}
+
+/* ==================================================================== quick actions */
+
+const jump = (id) => () => {
+  location.hash = '';
+  location.hash = id;
+};
+initSuite({
+  id: 'hushpoint',
+  commands: [
+    { label: 'Copy the install command', hint: 'Runs with npx, nothing to install', words: 'npm cli terminal', run: () => copyText($('#install-cmd').textContent) },
+    { label: 'Try it on my own files', hint: 'The playground, in your browser', words: 'check scan env demo', run: jump('playground') },
+    ...[['compare', 'Compare two texts', 'diff checker'], ['lines', 'Remove duplicate lines', 'sort clean list'], ['case', 'Change case', 'upper lower title'], ['count', 'Count words and characters', 'length reading time'], ['replace', 'Find and replace', 'regex'], ['convert', 'Format JSON, Base64 or URL', 'encode decode beautify minify'], ['make', 'Make a password or UUID', 'random generator secret key']].map(([id, label, words]) => ({ group: 'Text tools', label, words, run: () => location.assign(`text-tools.html#${id}`) })),
+    { group: 'On this page', label: 'What it looks for', hint: 'All detection rules', words: 'secrets keys tokens', run: jump('rules') },
+    { group: 'On this page', label: 'Use it in CI', hint: 'GitHub Actions and pre-commit', words: 'hook pipeline', run: jump('ci') },
+    { group: 'On this page', label: 'Download a standalone program', hint: 'Windows, Mac, Linux', words: 'binary exe', run: jump('download') },
+  ],
+});
+
+// Offline support: the pages open without internet after the first visit.
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 }

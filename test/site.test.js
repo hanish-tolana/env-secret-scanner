@@ -25,7 +25,7 @@ describe('website build', () => {
   });
 
   it('copies exactly those modules, unchanged', () => {
-    const out = fs.mkdtempSync(path.join(os.tmpdir(), 'envkeeper-site-'));
+    const out = fs.mkdtempSync(path.join(os.tmpdir(), 'hushpoint-site-'));
     try {
       const files = buildSite({ outDir: out });
       assert.deepEqual(fs.readdirSync(out).sort(), files);
@@ -38,7 +38,7 @@ describe('website build', () => {
   });
 
   it('rejects a module that imports a Node.js built-in', () => {
-    const src = fs.mkdtempSync(path.join(os.tmpdir(), 'envkeeper-src-'));
+    const src = fs.mkdtempSync(path.join(os.tmpdir(), 'hushpoint-src-'));
     try {
       fs.writeFileSync(path.join(src, 'a.js'), "import { b } from './b.js';\nexport const a = b;\n");
       fs.writeFileSync(path.join(src, 'b.js'), "import fs from 'node:fs';\nexport const b = fs;\n");

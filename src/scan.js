@@ -75,11 +75,11 @@ function globToRegExp(glob) {
   return new RegExp((anchored ? '^' : '^(?:.*/)?') + re + '$');
 }
 
-/** Load `.envkeeperignore` from `root`. Returns a predicate (relPosixPath) => ignored. */
+/** Load `.hushpointignore` from `root`. Returns a predicate (relPosixPath) => ignored. */
 export function loadIgnore(root) {
   let text = '';
   try {
-    text = fs.readFileSync(path.join(root, '.envkeeperignore'), 'utf8');
+    text = fs.readFileSync(path.join(root, '.hushpointignore'), 'utf8');
   } catch {
     return () => false;
   }

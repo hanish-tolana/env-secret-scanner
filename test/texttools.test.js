@@ -1,8 +1,12 @@
 // The text tools page: compare, clean lines, change case, count, find and replace.
 
+import { webcrypto } from 'node:crypto';
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { toLines, diffLines, diffStats, cleanLines, changeCase, countText, duration, topWords, findReplace } from '../site/texttools.js';
+import { toLines, diffLines, diffStats, cleanLines, changeCase, countText, duration, topWords, findReplace, convertText, makePassword, makeUuid, makeKey } from '../site/texttools.js';
+
+// Node 18 has no global crypto yet.
+globalThis.crypto ??= webcrypto;
 
 const shape = (rows) => rows.map((r) => `${{ same: ' ', added: '+', removed: '-' }[r.type]}${r.text}`);
 
@@ -192,5 +196,49 @@ describe('find and replace', () => {
 
   it('nothing to find changes nothing', () => {
     assert.deepEqual(findReplace('abc', '', 'x'), { text: 'abc', count: 0 });
+  });
+});
+
+describe('convert', () => {
+  const c = (t, k) => convertText(t, k);
+  it('formats and shrinks JSON, and says where it breaks', () => {
+    assert.equal(c('{"a":[1,2]}', 'json-pretty').text, '{\n  "a": [\n    1,\n    2\n  ]\n}');
+    assert.equal(c('{ "a" : 1 }', 'json-min').text, '{"a":1}');
+    const bad = c('{\n  "a": 1,\n  b: 2\n}', 'json-pretty');
+    assert.equal(bad.text, '');
+    assert.match(bad.error, /line 3, column 3/);
+  });
+  it('Base64 round-trips every script, accepts the URL form, refuses the rest', () => {
+    for (const t of ['hello', 'żółć 日本 👋', 'a\nb']) assert.equal(c(c(t, 'b64-enc').text, 'b64-dec').text, t);
+    assert.equal(c('8J-Riw', 'b64-dec').text, '👋');
+    assert.ok(c('not base64!', 'b64-dec').error);
+    assert.match(c('/9j/4AAQ', 'b64-dec').error, /not text/);
+  });
+  it('URL text round-trips and bad codes are explained', () => {
+    assert.equal(c('a b&c=ü', 'url-enc').text, 'a%20b%26c%3D%C3%BC');
+    assert.equal(c('a+b%26c', 'url-dec').text, 'a b&c');
+    assert.ok(c('100%', 'url-dec').error);
+  });
+});
+
+describe('passwords and ids', () => {
+  it('has the asked length and one of every chosen kind', () => {
+    for (let i = 0; i < 200; i += 1) {
+      const p = makePassword({ length: 8 }).text;
+      assert.equal(p.length, 8);
+      assert.match(p, /[a-z]/);
+      assert.match(p, /[A-Z]/);
+      assert.match(p, /\d/);
+      assert.match(p, /[^A-Za-z0-9]/);
+    }
+    assert.match(makePassword({ length: 40, symbols: false, digits: false }).text, /^[A-Za-z]{40}$/);
+    assert.doesNotMatch(makePassword({ length: 128, clear: true }).text, /[Il1O0o]/);
+    assert.equal(makePassword({ length: 9999 }).text.length, 128);
+  });
+  it('makes valid, different UUIDs and keys', () => {
+    const ids = new Set(Array.from({ length: 100 }, makeUuid));
+    assert.equal(ids.size, 100);
+    for (const id of ids) assert.match(id, /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+    assert.match(makeKey(), /^[0-9a-f]{64}$/);
   });
 });

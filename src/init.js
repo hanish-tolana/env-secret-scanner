@@ -51,7 +51,7 @@ export function makeExample(text, options = {}) {
     if (item.type === 'comment') {
       // Comments are copied, unless someone parked an old secret in one.
       const leaky = scanText(item.raw, { codeFile: false }).length > 0;
-      out.push(leaky ? '# (comment removed by envkeeper: it contained a secret)' : item.raw);
+      out.push(leaky ? '# (comment removed by hushpoint: it contained a secret)' : item.raw);
       continue;
     }
     if (item.type === 'invalid') {

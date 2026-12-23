@@ -1,7 +1,7 @@
 // Secret detection rules. Each rule finds one kind of credential on a single line.
 // `re` must be global; group 1 (when present) is the secret itself.
 
-export const ALLOW_MARK = 'envkeeper:allow';
+export const ALLOW_MARK = 'hushpoint:allow';
 
 const hasDigit = (s) => /[0-9]/.test(s);
 const hasUpper = (s) => /[A-Z]/.test(s);

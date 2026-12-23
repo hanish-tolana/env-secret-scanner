@@ -1,6 +1,6 @@
 // Sample files for the playground. Every fake credential is assembled from pieces at runtime,
 // so this repository never contains a string that looks like a real secret (GitHub push
-// protection and secret scanners, envkeeper included, would flag it otherwise).
+// protection and secret scanners, hushpoint included, would flag it otherwise).
 // None of these values are real: they are pseudo-random strings in the right shape.
 
 const ALNUM = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';

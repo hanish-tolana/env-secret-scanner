@@ -5,16 +5,23 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
-  <title>Free text tools: compare two texts, remove duplicate lines, word counter, case converter</title>
-  <meta name="description" content="Free online text tools with no ads: compare two texts (diff checker), remove duplicate lines, sort lines, word and character counter, case converter, find and replace. Works offline in your browser; nothing is uploaded.">
-  <link rel="canonical" href="https://hanish-tolana.github.io/envkeeper/text-tools.html">
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="envkeeper">
-  <meta property="og:title" content="Free text tools: compare two texts, remove duplicate lines, word counter, case converter">
-  <meta property="og:description" content="Compare two texts, remove duplicate lines, sort lines, count words, change case, find and replace. No ads, no account; nothing is uploaded.">
-  <meta property="og:url" content="https://hanish-tolana.github.io/envkeeper/text-tools.html">
-  <meta property="og:image" content="https://hanish-tolana.github.io/envkeeper/media/explainer-poster.jpg">
-  <meta name="twitter:card" content="summary_large_image">
+  <!-- search -->
+    <title>Free Online Text Tools, No Ads, No Upload | Hushpoint</title>
+    <meta name="description" content="Compare two texts, remove duplicate lines, count words, change case, format JSON, decode Base64 and make strong passwords. Free, no ads, all in your browser." />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+    <link rel="canonical" href="https://hanish-tolana.github.io/env-secret-scanner/text-tools.html" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Hushpoint" />
+    <meta property="og:title" content="Free Online Text Tools, No Ads, No Upload | Hushpoint" />
+    <meta property="og:description" content="Compare two texts, remove duplicate lines, count words, change case, format JSON, decode Base64 and make strong passwords. Free, no ads, all in your browser." />
+    <meta property="og:url" content="https://hanish-tolana.github.io/env-secret-scanner/text-tools.html" />
+    <meta property="og:image" content="https://hanish-tolana.github.io/env-secret-scanner/media/share.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Hushpoint: .env Checker &amp; Secret Scanner" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://hanish-tolana.github.io/env-secret-scanner/text-tools.html#app","name":"Hushpoint Text tools","url":"https://hanish-tolana.github.io/env-secret-scanner/text-tools.html","description":"Compare two texts, remove duplicate lines, count words, change case, format JSON, decode Base64 and make strong passwords. Free, no ads, all in your browser.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any with a web browser","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"featureList":["Compare two texts (diff checker)","Remove duplicate lines and sort lists","Word and character counter","Case converter","Find and replace with regular expressions","JSON formatter, Base64 and URL encoder","Password, UUID and secret key generator"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Hushpoint","item":"https://hanish-tolana.github.io/env-secret-scanner/"},{"@type":"ListItem","position":2,"name":"Text tools","item":"https://hanish-tolana.github.io/env-secret-scanner/text-tools.html"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is my text sent anywhere?","acceptedAnswer":{"@type":"Answer","text":"No. The tools are plain JavaScript that runs in your browser. The page makes no network requests after it has loaded, has no ads and no tracking, and does not save what you type."}},{"@type":"Question","name":"How does the text comparison work?","acceptedAnswer":{"@type":"Answer","text":"It compares line by line and finds the smallest set of added and removed lines that turns the first text into the second. A changed line shows as one removed line followed by one added line."}},{"@type":"Question","name":"Is there a size limit?","acceptedAnswer":{"@type":"Answer","text":"No fixed limit. Texts of tens of thousands of lines work. Two very long texts that have almost nothing in common are shown as one block removed and one block added."}},{"@type":"Question","name":"What does this have to do with Hushpoint?","acceptedAnswer":{"@type":"Answer","text":"Hushpoint is a free tool for developers that compares .env files and finds secrets before they are committed. These text tools do the same kind of careful, private comparing for any text. See Hushpoint."}}]}]}</script>
+    <!-- /search -->
   <meta name="theme-color" content="#06070b" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#eef0f6" media="(prefers-color-scheme: light)">
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -23,15 +30,17 @@
   <link rel="stylesheet" href="glass.css">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="text-tools.css">
+  <link rel="stylesheet" href="suite.css">
+  <script src="theme.js"></script>
   <script type="module" src="text-tools.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#tools">Skip to the tools</a>
 
   <header class="navbar liquid">
-    <a class="brand" href="./" aria-label="envkeeper home">
+    <a class="brand" href="./" aria-label="Hushpoint home">
       <img src="icons/icon-192.png" alt="" width="32" height="32">
-      <span>envkeeper</span>
+      <span>Hushpoint</span>
     </a>
     <nav class="nav-links" aria-label="Sections">
       <a href="#tools" aria-current="page">Text tools</a>
@@ -39,7 +48,7 @@
       <a href="#faq">FAQ</a>
     </nav>
     <div class="nav-actions">
-      <a class="btn liquid sm" href="https://github.com/hanish-tolana/envkeeper">
+      <a class="btn liquid sm" href="https://github.com/hanish-tolana/env-secret-scanner">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16"/></svg>
         Source
       </a>
@@ -49,8 +58,8 @@
   <main id="top">
     <section class="tt-hero wrap">
       <p class="eyebrow"><span class="dot live"></span>Free · No ads · Nothing is uploaded</p>
-      <h1 class="display">Text tools that <span class="shine-text">mind their own business.</span></h1>
-      <p class="lead">Compare two texts, remove duplicate lines, sort, count words, change case, find and replace. Everything happens in your browser, so private text stays private.</p>
+      <h1 class="display">Free online text tools. <span class="shine-text">Private by design.</span></h1>
+      <p class="lead">Compare two texts, clean up lists, count words, change case, format JSON, decode Base64, make passwords. Everything happens in your browser, so private text stays private.</p>
     </section>
 
     <section class="wrap" id="tools" aria-label="Text tools">
@@ -62,6 +71,8 @@
             <button type="button" role="tab" aria-selected="false" data-value="case" id="tab-case" aria-controls="panel-case" tabindex="-1">Change case</button>
             <button type="button" role="tab" aria-selected="false" data-value="count" id="tab-count" aria-controls="panel-count" tabindex="-1">Count</button>
             <button type="button" role="tab" aria-selected="false" data-value="replace" id="tab-replace" aria-controls="panel-replace" tabindex="-1">Find &amp; replace</button>
+            <button type="button" role="tab" aria-selected="false" data-value="convert" id="tab-convert" aria-controls="panel-convert" tabindex="-1">Convert</button>
+            <button type="button" role="tab" aria-selected="false" data-value="make" id="tab-make" aria-controls="panel-make" tabindex="-1">Password</button>
           </div>
         </div>
 
@@ -100,7 +111,7 @@
 
         <!-- ================================================== one-text tools -->
         <div class="tt-panel" id="panel-single" hidden>
-          <label class="tt-field">
+          <label class="tt-field" id="src-wrap">
             <span class="tt-label">Your text</span>
             <textarea id="src" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Paste or type your text here"></textarea>
           </label>
@@ -152,6 +163,32 @@
             </div>
           </div>
 
+          <div id="panel-convert" role="tabpanel" aria-labelledby="tab-convert" hidden>
+            <div class="tt-cases" role="radiogroup" aria-label="Conversion" id="convert-kinds">
+              <button type="button" class="chip tap" role="radio" aria-checked="true" data-kind="json-pretty">Format JSON</button>
+              <button type="button" class="chip tap" role="radio" aria-checked="false" data-kind="json-min">Minify JSON</button>
+              <button type="button" class="chip tap" role="radio" aria-checked="false" data-kind="b64-enc">To Base64</button>
+              <button type="button" class="chip tap" role="radio" aria-checked="false" data-kind="b64-dec">From Base64</button>
+              <button type="button" class="chip tap" role="radio" aria-checked="false" data-kind="url-enc">URL encode</button>
+              <button type="button" class="chip tap" role="radio" aria-checked="false" data-kind="url-dec">URL decode</button>
+            </div>
+          </div>
+
+          <div id="panel-make" role="tabpanel" aria-labelledby="tab-make" hidden>
+            <div class="tt-cases" role="radiogroup" aria-label="What to make" id="make-kinds">
+              <button type="button" class="chip tap" role="radio" aria-checked="true" data-kind="password">Password</button>
+              <button type="button" class="chip tap" role="radio" aria-checked="false" data-kind="uuid">UUID</button>
+              <button type="button" class="chip tap" role="radio" aria-checked="false" data-kind="key">Secret key (256 bit)</button>
+            </div>
+            <div class="tt-options" id="mk-options">
+              <label class="tt-select"><span>Length</span><input type="number" id="mk-length" min="8" max="128" value="20" inputmode="numeric"></label>
+              <label class="switch"><input type="checkbox" role="switch" id="mk-symbols" checked><span class="switch-ui"></span><span>Symbols</span></label>
+              <label class="switch"><input type="checkbox" role="switch" id="mk-digits" checked><span class="switch-ui"></span><span>Numbers</span></label>
+              <label class="switch"><input type="checkbox" role="switch" id="mk-clear"><span class="switch-ui"></span><span>Skip look-alikes (l, I, 1, O, 0)</span></label>
+            </div>
+            <div class="tt-options"><button type="button" class="btn" id="mk-again">Make another</button></div>
+          </div>
+
           <div id="panel-count" role="tabpanel" aria-labelledby="tab-count" hidden>
             <dl class="tt-stats" id="count-stats">
               <div><dt>Words</dt><dd id="ct-words">0</dd></div>
@@ -190,7 +227,7 @@
     <section class="section wrap" aria-labelledby="what-title">
       <div class="section-head">
         <p class="eyebrow">What is here</p>
-        <h2 class="title" id="what-title">Five everyday jobs, without the ads.</h2>
+        <h2 class="title" id="what-title">Seven everyday jobs, without the ads.</h2>
       </div>
       <div class="grid-auto features">
         <article class="glass feature">
@@ -212,6 +249,14 @@
         <article class="glass feature">
           <h3>Find and replace</h3>
           <p>Replace every match at once, with whole-word matching and regular expressions when you need them.</p>
+        </article>
+        <article class="glass feature">
+          <h3>JSON formatter, Base64 and URL</h3>
+          <p>Make JSON readable or small, see the exact line where it breaks, and convert Base64 and URL-encoded text both ways.</p>
+        </article>
+        <article class="glass feature">
+          <h3>Password and UUID generator</h3>
+          <p>Strong random passwords, UUIDs and 256-bit secret keys, made by your own device's secure random numbers.</p>
         </article>
       </div>
     </section>
@@ -235,8 +280,8 @@
           <p>No fixed limit. Texts of tens of thousands of lines work. Two very long texts that have almost nothing in common are shown as one block removed and one block added.</p>
         </details>
         <details class="glass">
-          <summary>What does this have to do with envkeeper?</summary>
-          <p>envkeeper is a free tool for developers that compares <code>.env</code> files and finds secrets before they are committed. These text tools do the same kind of careful, private comparing for any text. <a href="./">See envkeeper</a>.</p>
+          <summary>What does this have to do with Hushpoint?</summary>
+          <p>Hushpoint is a free tool for developers that compares <code>.env</code> files and finds secrets before they are committed. These text tools do the same kind of careful, private comparing for any text. <a href="./">See Hushpoint</a>.</p>
         </details>
       </div>
     </section>
@@ -245,13 +290,13 @@
   <footer class="site-footer glass wrap">
     <a class="brand" href="./">
       <img src="icons/icon-192.png" alt="" width="32" height="32">
-      <span>envkeeper</span>
+      <span>Hushpoint</span>
     </a>
     <p class="footer-note">Free and open source under the MIT license. No ads and no tracking on this page.</p>
     <nav class="footer-links" aria-label="Project links">
       <a href="./">.env checker</a>
-      <a href="https://github.com/hanish-tolana/envkeeper">Source code</a>
-      <a href="https://github.com/hanish-tolana/envkeeper/issues">Report a problem</a>
+      <a href="https://github.com/hanish-tolana/env-secret-scanner">Source code</a>
+      <a href="https://github.com/hanish-tolana/env-secret-scanner/issues">Report a problem</a>
     </nav>
   </footer>
 </body>
