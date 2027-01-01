@@ -1,0 +1,43 @@
+{
+  "name": "hushpoint",
+  "version": "2.0.1",
+  "description": "Check .env files against .env.example and stop secrets from being committed to git. Zero dependencies.",
+  "type": "module",
+  "bin": {
+    "hushpoint": "bin/hushpoint.js"
+  },
+  "files": [
+    "bin",
+    "LICENSE",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "dotenv",
+    "env-validator",
+    "dotenv-linter",
+    "secret-scanner",
+    "api-keys",
+    "pre-commit",
+    "git-hooks",
+    "env",
+    "secrets",
+    "secret-scanning",
+    "git-hook",
+    "cli",
+    "env-checker",
+    "leak-prevention"
+  ],
+  "author": "hanish-tolana",
+  "license": "SEE LICENSE IN LICENSE",
+  "homepage": "https://hanish-tolana.github.io/env-secret-scanner/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/hanish-tolana/env-secret-scanner.git"
+  },
+  "bugs": {
+    "url": "https://github.com/hanish-tolana/env-secret-scanner/issues"
+  }
+}
